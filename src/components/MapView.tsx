@@ -26,7 +26,7 @@ export default function MapView({ observations, compact = false, onSelect }: Pro
   useEffect(() => {
     if (!map.current) return;
     markers.current.forEach(marker => marker.remove());
-    markers.current = observations.filter(item => Number.isFinite(item.lat) && Number.isFinite(item.lng)).map(item => {
+    markers.current = observations.filter((item): item is Observation & { lat: number; lng: number } => typeof item.lat === "number" && typeof item.lng === "number" && Number.isFinite(item.lat) && Number.isFinite(item.lng)).map(item => {
       const el = document.createElement("button");
       el.className = "map-marker";
       el.type = "button";
