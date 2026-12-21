@@ -21,7 +21,7 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
  const [loading,setLoading]=useState(false);
  const [joining,setJoining]=useState(false);
  const [selected,setSelected]=useState<WorkItem|null>(null);
- const [evidence,setEvidence]=useState<any[]>([]);
+ const [evidence,setEvidence]=useState<any[]>([]);\n const [events,setEvents]=useState<any[]>([]);
  const [notes,setNotes]=useState("");
  const [feedback,setFeedback]=useState("");
  const [requestName,setRequestName]=useState("");
@@ -54,7 +54,7 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
    const loaded=(data||[]).map((row:any)=>({...row,incident:Array.isArray(row.incident)?row.incident[0]:row.incident})) as WorkItem[];
    setItems(loaded);
    const assignedIds=new Set(loaded.map(x=>x.incident?.id).filter(Boolean));
-   const {data:candidates,error:candidateError}=await supabase.from("incidents").select("id,title,summary,category,location_label,state,status,priority_score,created_at,publication_status,is_demo").eq("visibility","public").in("publication_status",["published","pending_review"]).order("created_at",{ascending:false}).limit(100);
+   const {data:candidates,error:candidateError}=await supabase.from("incidents").select("id,title,summary,category,location_label,state,status,priority_score,created_at,publication_status,is_demo").eq("visibility","public").eq("is_demo",Boolean(currentOrg?.is_demo)).in("publication_status",["published","pending_review"]).order("created_at",{ascending:false}).limit(100);
    if(candidateError)throw candidateError;
    setAvailable((candidates||[]).filter((x:any)=>!assignedIds.has(x.id)) as Incident[]);
    setReal(true);
@@ -69,7 +69,7 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
  useEffect(()=>{
   let active=true;
   const incidentId=selected?.incident?.id;
-  if(!incidentId||!real||!supabase){setEvidence([]);return;}
+  if(!incidentId||!real||!supabase){setEvidence([]);setEvents([]);return;}
   (async()=>{
    const {data,error}=await supabase!.from("incident_observations").select("match_score,match_reason,relationship_status,observation:observations(id,title,description,location_label,state,lga,status,created_at,observation_media(id,storage_path,media_type))").eq("incident_id",incidentId);
    if(error){if(active)setFeedback(error.message);return;}
@@ -83,7 +83,8 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
     const {data:analyses}=await supabase!.from("ai_analyses").select("provider,model,result,created_at").eq("observation_id",obs.id).order("created_at",{ascending:false}).limit(1);
     return {...obs,match_score:row.match_score,match_reason:row.match_reason,relationship_status:row.relationship_status,media,analysis:analyses?.[0]||null};
    }));
-   if(active)setEvidence(rows.filter(Boolean));
+   const {data:eventRows}=await supabase!.from("incident_events").select("event_type,details,created_at,actor_id").eq("incident_id",incidentId).order("created_at",{ascending:false}).limit(12);
+   if(active){setEvidence(rows.filter(Boolean));setEvents(eventRows||[]);}
   })();
   return()=>{active=false;};
  },[selected?.incident?.id,real]);
@@ -166,6 +167,7 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
    <aside className="panel org-detail">
     {selected?<><div className="eyebrow">INVESTIGATION DETAIL</div><h3>{selected.incident?.title}</h3><p className="org-detail-summary">{selected.incident?.summary}</p><div className="detail-pair"><span>Priority score</span><b>{selected.incident?.priority_score??"Not scored"}</b></div><div className="detail-pair"><span>Publication</span><b>{selected.incident?.publication_status?.replaceAll("_"," ")}</b></div><div className="detail-pair"><span>Current status</span><b>{selected.investigation_status.replaceAll("_"," ")}</b></div>
      <div className="evidence-review"><h4>Linked observations <span>{evidence.length}</span></h4>{evidence.length===0?<p>No linked observation evidence is available for this incident yet.</p>:evidence.map((ev:any)=><div className="evidence-item" key={ev.id}><b>{ev.title}</b><p>{ev.description}</p><small>{ev.location_label||"Location pending"}, {ev.state||"Nigeria"} · {ev.status} · {ev.relationship_status||"proposed"}</small>{ev.analysis&&<div className="ai-evidence"><b>AI-assisted review · {ev.analysis.model}</b><p>{ev.analysis.result?.observed_details||"No visual summary returned."}</p><small>Suggested category: {ev.analysis.result?.suggested_category||"Unclear"} · Visible severity: {ev.analysis.result?.visible_severity||"Unclear"} · Confidence: {ev.analysis.result?.confidence_label||"Unclear"}</small><p className="ai-limitations">{(ev.analysis.result?.limitations||[]).join(" · ")}</p></div>}{ev.media?.filter((m:any)=>m.url).map((m:any,i:number)=><img key={i} src={m.url} alt="Community-submitted supporting evidence"/>)}</div>)}</div>
+     <div className="event-history"><h4>Activity history <span>{events.length}</span></h4>{events.length===0?<p>No activity has been recorded yet.</p>:events.map((event:any,index:number)=><div className="event-row" key={event.created_at+index}><i/><span><b>{String(event.event_type).replaceAll("_"," ")}</b><small>{new Date(event.created_at).toLocaleString()} · {event.details?.simulated?"Demo record":"Workspace activity"}</small></span></div>)}</div>
      <label className="org-notes-label">Investigation notes<textarea rows={4} value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Record what has been checked, what remains uncertain, and the next action."/></label>
      {canEdit?<div className="org-actions"><button className="button button-primary" onClick={()=>void save(selected,"in_progress")}>Start / continue</button><button className="button button-outline" onClick={()=>void assignToMe(selected)}>Assign to me</button><button className="button button-outline" onClick={()=>void save(selected,"monitoring")}>Monitor</button><button className="button button-outline" onClick={()=>void save(selected,"resolved")}>Resolve</button></div>:<p className="demo-explainer">Your organisation role is view-only. Ask an administrator to grant investigator access.</p>}
     </>:<div className="org-detail-empty"><div><FileSearch size={24}/></div><h3>Select an investigation</h3><p>Open a queue item to inspect its linked reports, AI notes, evidence and activity context.</p></div>}
