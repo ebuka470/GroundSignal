@@ -7,7 +7,7 @@ const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
 export const supabase = url && key ? createClient(url, key) : null;
 export const isDemoMode = !supabase;
 
-export async function submitObservation(item: Observation, evidence?: File): Promise<{ id: string; warning?: string }> {
+export async function submitObservation(item: Observation, evidence?: File, reporterId: string | null = null): Promise<{ id: string; warning?: string }> {
   if (evidence && !["image/jpeg","image/png","image/webp"].includes(evidence.type)) throw new Error("Only JPG, PNG and WebP photos are supported.");
   if (evidence && evidence.size > 10 * 1024 * 1024) throw new Error("Photos must be 10 MB or smaller.");
   if (!supabase) return { id: item.id };
@@ -21,7 +21,7 @@ export async function submitObservation(item: Observation, evidence?: File): Pro
     "Damaged infrastructure": "damaged_infrastructure"
   };
   const { error } = await supabase.from("observations").insert({
-    id, reporter_id: null, title: item.title, description: item.description,
+    id, reporter_id: reporterId, title: item.title, description: item.description,
     category: categoryMap[item.category], location_label: item.location,
     state: item.state, status: "submitted", source: "community"
   });
