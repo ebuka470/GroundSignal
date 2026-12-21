@@ -12,7 +12,7 @@ export interface Observation {
   severity: "Low" | "Moderate" | "High";
   reports: number;
   image?: string;
-  lat: number;
-  lng: number;
+  lat?: number;
+  lng?: number;
   source: "Pilot example" | "Community report";
 }
