@@ -8,6 +8,8 @@ export const supabase = url && key ? createClient(url, key) : null;
 export const isDemoMode = !supabase;
 
 export async function submitObservation(item: Observation, evidence?: File): Promise<{ id: string; warning?: string }> {
+  if (evidence && !["image/jpeg","image/png","image/webp"].includes(evidence.type)) throw new Error("Only JPG, PNG and WebP photos are supported.");
+  if (evidence && evidence.size > 10 * 1024 * 1024) throw new Error("Photos must be 10 MB or smaller.");
   if (!supabase) return { id: item.id };
   const id = crypto.randomUUID();
   const categoryMap: Record<Category, string> = {
