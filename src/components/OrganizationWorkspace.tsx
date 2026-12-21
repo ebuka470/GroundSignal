@@ -21,7 +21,8 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
  const [loading,setLoading]=useState(false);
  const [joining,setJoining]=useState(false);
  const [selected,setSelected]=useState<WorkItem|null>(null);
- const [evidence,setEvidence]=useState<any[]>([]);\n const [events,setEvents]=useState<any[]>([]);
+ const [evidence,setEvidence]=useState<any[]>([]);
+ const [events,setEvents]=useState<any[]>([]);
  const [notes,setNotes]=useState("");
  const [feedback,setFeedback]=useState("");
  const [requestName,setRequestName]=useState("");
