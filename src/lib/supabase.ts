@@ -44,7 +44,20 @@ export async function submitObservation(item: Observation, evidence?: File, repo
   }
   if (evidence && reporterId) {
     const ai = await supabase.functions.invoke("analyse-observation", { body: { observation_id: id } });
-    if (ai.error) warning = [warning, "AI analysis did not complete: " + ai.error.message].filter(Boolean).join(" ");
+    if (ai.error) {
+      let detail = ai.error.message;
+      const context = (ai.error as typeof ai.error & { context?: unknown }).context;
+      if (context instanceof Response) {
+        try {
+          const payload = await context.clone().json();
+          if (typeof payload?.error === "string" && payload.error.trim()) detail = payload.error;
+          else if (typeof payload?.message === "string" && payload.message.trim()) detail = payload.message;
+        } catch {
+          // Keep the SDK error when the function response is not JSON.
+        }
+      }
+      warning = [warning, "AI analysis did not complete: " + detail].filter(Boolean).join(" ");
+    }
   }
   return { id, warning };
 }
