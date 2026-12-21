@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import { Activity, ArrowRight, BadgeCheck, Building2, CheckCircle2, ClipboardList, FileSearch, MapPin, RefreshCw, ShieldAlert, Users } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
@@ -38,7 +39,7 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
   if(error){setFeedback(error.message);return;}
   setFeedback("Investigation updated.");setSelected(null);await load();
  };
- const request=async(e:React.FormEvent)=>{
+ const request=async(e:FormEvent)=>{
   e.preventDefault();if(!supabase||!user)return;setFeedback("");
   const {error}=await supabase.from("organization_access_requests").insert({user_id:user.id,organization_name:requestName.trim(),organization_type:requestType,state:requestState,message:requestMsg.trim()||null});
   if(error){setFeedback(error.message);return;}setFeedback("Request submitted. Organisation access will remain restricted until reviewed and membership is granted.");
