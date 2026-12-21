@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Activity, ArrowDownRight, ArrowRight, Bell, Check, ChevronDown, CircleAlert, Compass, FileText, Filter, Globe2, Leaf, MapPin, Menu, Plus, Search, ShieldCheck, SlidersHorizontal, Sparkles, UploadCloud, Waves, X } from "lucide-react";
+import React, { useMemo, useState } from "react";
+import { Activity, ArrowDownRight, ArrowRight, Bell, Check, CircleAlert, Compass, FileText, Globe2, Leaf, MapPin, Menu, Plus, Search, ShieldCheck, SlidersHorizontal, Sparkles, UploadCloud, Waves, X } from "lucide-react";
 import MapView from "./components/MapView";
 import { pilotObservations } from "./data";
 import { isDemoMode } from "./lib/supabase";
