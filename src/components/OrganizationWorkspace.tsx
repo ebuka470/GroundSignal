@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import { Activity, ArrowRight, BadgeCheck, Building2, CheckCircle2, ClipboardList, FileSearch, MapPin, RefreshCw, ShieldAlert, Users } from "lucide-react";
+import { Activity, ArrowRight, BadgeCheck, Building2, CheckCircle2, ClipboardList, FileSearch, MapPin, RefreshCw, ShieldAlert } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 
@@ -14,7 +14,7 @@ const sample:WorkItem[]=[
 ];
 const labels:Record<string,string>={blocked_drainage:"Blocked drainage",flooding:"Flooding",waste_dumping:"Waste dumping",erosion:"Erosion",water_pollution:"Water pollution",damaged_infrastructure:"Damaged infrastructure"};
 export default function OrganizationWorkspace({user}:{user:User|null}) {
- const [items,setItems]=useState<WorkItem[]>(sample); const [orgName,setOrgName]=useState("South-South Environmental Response Network"); const [orgId,setOrgId]=useState<string|null>(null);
+ const [items,setItems]=useState<WorkItem[]>(sample); const [orgName,setOrgName]=useState("South-South Environmental Response Network");
  const [loading,setLoading]=useState(false); const [real,setReal]=useState(false); const [selected,setSelected]=useState<WorkItem|null>(null); const [evidence,setEvidence]=useState<any[]>([]);
  const [notes,setNotes]=useState(""); const [requestName,setRequestName]=useState(""); const [requestType,setRequestType]=useState("Environmental NGO"); const [requestState,setRequestState]=useState("Delta"); const [requestMsg,setRequestMsg]=useState(""); const [feedback,setFeedback]=useState("");
  const load=async()=>{
@@ -23,8 +23,8 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
    const {data:members,error:memberError}=await supabase.from("memberships").select("organization_id,role,organizations(id,name,organization_type,state)").eq("user_id",user.id);
    if(memberError)throw memberError;
    const first=(members||[])[0] as any;
-   if(!first){setReal(false);setOrgId(null);setItems(sample);return;}
-   setOrgId(first.organization_id);setOrgName(first.organizations?.name||"Organisation workspace");
+   if(!first){setReal(false);setItems(sample);return;}
+   setOrgName(first.organizations?.name||"Organisation workspace");
    const {data,error}=await supabase.from("investigations").select("id,organization_id,assignee_id,investigation_status,internal_notes,incident:incidents(id,title,summary,category,location_label,state,status,priority_score,created_at,publication_status)").eq("organization_id",first.organization_id).order("updated_at",{ascending:false});
    if(error)throw error;
    setItems((data||[]) as unknown as WorkItem[]);setReal(true);
