@@ -1,0 +1,9 @@
+import type { Observation } from "./types";
+
+export const pilotObservations: Observation[] = [
+  { id:"GS-001", title:"Drainage channel obstructed", description:"Accumulated refuse is narrowing the drainage channel. Water flow has not been independently assessed.", category:"Blocked drainage", location:"Effurun", state:"Delta", date:"Today · 9:20 AM", status:"Under review", severity:"Moderate", reports:4, lat:5.556, lng:5.779, source:"Pilot example" },
+  { id:"GS-002", title:"Persistent roadside water", description:"Standing water reported along a busy road after rainfall. Cause remains unconfirmed.", category:"Flooding", location:"Warri", state:"Delta", date:"Yesterday · 4:10 PM", status:"Verified", severity:"High", reports:7, lat:5.516, lng:5.750, source:"Pilot example" },
+  { id:"GS-003", title:"Unmanaged refuse accumulation", description:"A growing refuse pile has been reported near a residential junction.", category:"Waste dumping", location:"Asaba", state:"Delta", date:"Dec 18 · 11:45 AM", status:"Monitoring", severity:"Moderate", reports:3, lat:6.198, lng:6.731, source:"Pilot example" },
+  { id:"GS-004", title:"Visible bank erosion", description:"Community observation of soil loss near a waterway. Extent requires field assessment.", category:"Erosion", location:"Yenagoa", state:"Bayelsa", date:"Dec 17 · 8:05 AM", status:"Submitted", severity:"High", reports:2, lat:4.926, lng:6.267, source:"Pilot example" },
+  { id:"GS-005", title:"Discoloured water near outfall", description:"A resident observed unusual water discolouration. No source or contaminant has been identified.", category:"Water pollution", location:"Port Harcourt", state:"Rivers", date:"Dec 16 · 2:30 PM", status:"Under review", severity:"Moderate", reports:5, lat:4.815, lng:7.049, source:"Pilot example" }
+];
