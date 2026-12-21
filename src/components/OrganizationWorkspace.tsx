@@ -94,7 +94,7 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
 
  const joinDemo=async()=>{
   if(!supabase||joining)return;setJoining(true);setFeedback("");
-  const {data,error}=await supabase.functions.invoke("organisation-access",{body:{action:"join_demo"}});
+  const {error}=await supabase.functions.invoke("organisation-access",{body:{action:"join_demo"}});
   if(error)setFeedback(error.message);else setFeedback("Read/write access to the synthetic demo workspace is ready.");
   setJoining(false);await load();
  };
@@ -140,7 +140,7 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
  useEffect(()=>{if(isAdmin)void loadAdminRequests();},[isAdmin]);
  const reviewRequest=async(requestId:string,decision:"approved"|"declined")=>{
   if(!supabase)return;
-  const {data,error}=await supabase.functions.invoke("organisation-access",{body:{action:"review_request",request_id:requestId,decision}});
+  const {error}=await supabase.functions.invoke("organisation-access",{body:{action:"review_request",request_id:requestId,decision}});
   if(error)setFeedback(error.message);else setFeedback(decision==="approved"?"Organisation approved and administrator membership created.":"Access request declined.");
   await loadAdminRequests();
  };
