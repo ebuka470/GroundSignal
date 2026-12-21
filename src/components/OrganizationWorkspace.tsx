@@ -14,6 +14,8 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
  const [available,setAvailable]=useState<Incident[]>([]);
  const [orgName,setOrgName]=useState("Organisation workspace");
  const [orgId,setOrgId]=useState<string|null>(null);
+ const [memberships,setMemberships]=useState<any[]>([]);
+ const [activeOrgId,setActiveOrgId]=useState<string>("");
  const [real,setReal]=useState(false);
  const [isDemo,setIsDemo]=useState(false);
  const [role,setRole]=useState<string|null>(null);
@@ -41,14 +43,20 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
   try {
    const {data:members,error:memberError}=await supabase.from("memberships").select("organization_id,role,organizations(id,name,is_demo)").eq("user_id",user.id);
    if(memberError)throw memberError;
-   const first=(members||[])[0] as any;
+   const availableMemberships=(members||[]).map((m:any)=>{const org=Array.isArray(m.organizations)?m.organizations[0]:m.organizations;return {...m,organization:org};}).filter((m:any)=>m.organization?.id);
+   setMemberships(availableMemberships);
+   const preferred=availableMemberships.find((m:any)=>m.organization_id===activeOrgId)
+    || availableMemberships.find((m:any)=>!m.organization?.is_demo)
+    || availableMemberships[0];
+   const first=preferred as any;
+   if(first&&first.organization_id!==activeOrgId)setActiveOrgId(first.organization_id);
    const {data:requests}=await supabase.from("organization_access_requests").select("id,organization_name,organization_type,state,status,created_at,reviewed_at").eq("user_id",user.id).order("created_at",{ascending:false});
    setMyRequests(requests||[]);
    if(!first){
     setReal(false);setIsDemo(false);setCanEdit(false);setRole(null);setOrgId(null);setItems([]);setAvailable([]);setSelected(null);
     return;
    }
-   const currentOrg=Array.isArray(first.organizations)?first.organizations[0]:first.organizations;
+   const currentOrg=first.organization || (Array.isArray(first.organizations)?first.organizations[0]:first.organizations);
    setOrgId(first.organization_id);setOrgName(currentOrg?.name||"Organisation workspace");setIsDemo(Boolean(currentOrg?.is_demo));setRole(first.role||null);setCanEdit(["administrator","investigator"].includes(first.role));
    const {data,error}=await supabase.from("investigations").select("id,organization_id,assignee_id,investigation_status,internal_notes,is_demo,incident:incidents(id,title,summary,category,location_label,state,status,priority_score,priority_breakdown,created_at,publication_status,is_demo)").eq("organization_id",first.organization_id).order("updated_at",{ascending:false});
    if(error)throw error;
@@ -63,7 +71,7 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
    setFeedback(e instanceof Error?e.message:"Unable to load organisation workspace.");
    setReal(false);
   } finally {setLoading(false);}
- },[user?.id]);
+ },[user?.id,activeOrgId]);
 
  useEffect(()=>{void load();},[load]);
 
