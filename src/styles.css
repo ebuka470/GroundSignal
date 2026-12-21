@@ -136,3 +136,5 @@
 .admin-request-row p{font-size:9px;line-height:1.5;color:#87948b;margin:6px 0 0}
 .admin-request-row .org-actions{margin:0}
 @media(max-width:760px){.demo-entry{grid-template-columns:42px 1fr}.demo-entry>.button{grid-column:1/-1;justify-self:start}.available-grid{grid-template-columns:1fr}.admin-request-row{align-items:flex-start;flex-direction:column}.request-row{align-items:flex-start}}
+
+.map-marker-high{background:#d66e51}.map-marker-moderate{background:#d5a247}.map-marker-low{background:#62a985}
