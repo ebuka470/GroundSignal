@@ -95,3 +95,14 @@
 @media(max-width:760px){.auth-layout{grid-template-columns:1fr;margin:0}.auth-side{min-height:150px}.account-panel{grid-template-columns:48px 1fr;padding:18px}.account-panel>.button{grid-column:1/-1}.org-stats{grid-template-columns:repeat(2,1fr)}.org-banner{padding:14px}.org-banner b{font-size:12px}.org-heading-actions{align-self:flex-start}.org-access-request{padding:16px}.org-access-request .two-fields{grid-template-columns:1fr}.org-incident-meta{gap:6px}}
 
 .status-rejected{background:#fbeaea;color:#a64f4f}
+
+
+.evidence-review{border-top:1px solid #edf0eb;margin-top:14px;padding-top:13px}
+.evidence-review h4{display:flex;justify-content:space-between;font:700 11px Manrope;color:#405b4a;margin:0 0 9px}
+.evidence-review h4 span{font:700 9px "DM Sans",sans-serif;color:#829288}
+.evidence-review>p{font-size:9px;line-height:1.6;color:#9aa59d}
+.evidence-item{padding:10px 0;border-top:1px solid #f0f2ed}
+.evidence-item>b{font-size:10px;color:#415b4a}
+.evidence-item>p{font-size:9px;line-height:1.6;color:#87958b;margin:5px 0}
+.evidence-item>small{font-size:8px;color:#99a49c}
+.evidence-item>img{display:block;width:100%;max-height:170px;object-fit:cover;border-radius:7px;margin-top:8px}
