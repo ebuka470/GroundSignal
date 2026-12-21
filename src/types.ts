@@ -1,5 +1,5 @@
 export type Category = "Flooding" | "Blocked drainage" | "Waste dumping" | "Erosion" | "Water pollution" | "Damaged infrastructure";
-export type ReportStatus = "Submitted" | "Under review" | "Verified" | "Monitoring" | "Resolved";
+export type ReportStatus = "Submitted" | "Under review" | "Verified" | "Monitoring" | "Resolved" | "Rejected";
 export interface Observation {
   id: string;
   title: string;
