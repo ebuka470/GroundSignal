@@ -42,5 +42,9 @@ export async function submitObservation(item: Observation, evidence?: File, repo
       if (media.error) warning = "Report and photo uploaded, but the evidence link needs attention.";
     }
   }
+  if (evidence && reporterId) {
+    const ai = await supabase.functions.invoke("analyse-observation", { body: { observation_id: id } });
+    if (ai.error) warning = [warning, "AI analysis did not complete: " + ai.error.message].filter(Boolean).join(" ");
+  }
   return { id, warning };
 }
