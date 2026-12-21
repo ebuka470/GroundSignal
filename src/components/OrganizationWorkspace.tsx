@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import { Activity, ArrowRight, BadgeCheck, Building2, CheckCircle2, ClipboardList, FileSearch, MapPin, RefreshCw, ShieldAlert, Users, Inbox, Sparkles, UserCheck } from "lucide-react";
+import { Activity, ArrowRight, BadgeCheck, Building2, CheckCircle2, ClipboardList, FileSearch, MapPin, RefreshCw, ShieldAlert, Inbox, Sparkles } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 
@@ -116,7 +116,7 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
  };
  const claimIncident=async(incident:Incident)=>{
   if(!supabase||!orgId||!canEdit)return;
-  const {data,error}=await supabase.from("investigations").insert({incident_id:incident.id,organization_id:orgId,investigation_status:"open",internal_notes:"Investigation opened from the organisation incident intake queue.",is_demo:incident.is_demo}).select("id,organization_id,assignee_id,investigation_status,internal_notes,is_demo").single();
+  const {error}=await supabase.from("investigations").insert({incident_id:incident.id,organization_id:orgId,investigation_status:"open",internal_notes:"Investigation opened from the organisation incident intake queue.",is_demo:incident.is_demo});
   if(error){setFeedback(error.message);return;}
   await supabase.from("incident_events").insert({incident_id:incident.id,actor_id:user?.id,event_type:"investigation_opened",details:{organization_id:orgId,simulated:incident.is_demo}});
   setFeedback("Incident added to your organisation's investigation queue.");
