@@ -55,7 +55,7 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
    const loaded=(data||[]).map((row:any)=>({...row,incident:Array.isArray(row.incident)?row.incident[0]:row.incident})) as WorkItem[];
    setItems(loaded);
    const assignedIds=new Set(loaded.map(x=>x.incident?.id).filter(Boolean));
-   const {data:candidates,error:candidateError}=await supabase.from("incidents").select("id,title,summary,category,location_label,state,status,priority_score,created_at,publication_status,is_demo").eq("visibility","public").eq("is_demo",Boolean(currentOrg?.is_demo)).in("publication_status",["published","pending_review"]).order("created_at",{ascending:false}).limit(100);
+   const {data:candidates,error:candidateError}=await supabase.from("incidents").select("id,title,summary,category,location_label,state,status,priority_score,priority_breakdown,created_at,publication_status,is_demo").eq("visibility","public").eq("is_demo",Boolean(currentOrg?.is_demo)).in("publication_status",["published","pending_review"]).order("created_at",{ascending:false}).limit(100);
    if(candidateError)throw candidateError;
    setAvailable((candidates||[]).filter((x:any)=>!assignedIds.has(x.id)) as Incident[]);
    setReal(true);
