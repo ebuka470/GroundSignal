@@ -14,5 +14,5 @@ export interface Observation {
   image?: string;
   lat?: number;
   lng?: number;
-  source: "Pilot example" | "Community report";
+  source: "Pilot example" | "Community report" | "Simulated dataset";
 }
