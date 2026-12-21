@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { FormEvent } from "react";
 import { ArrowRight, LockKeyhole, Mail, UserRound, ShieldCheck } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import type { User } from "@supabase/supabase-js";
@@ -11,7 +12,7 @@ export default function AuthPanel({ user, onSignOut }: { user: User | null; onSi
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
   const [error,setError]=useState("");
-  const submit=async(e:React.FormEvent)=>{
+  const submit=async(e:FormEvent)=>{
     e.preventDefault(); if(!supabase||busy)return; setBusy(true);setError("");setMessage("");
     try {
       if(mode==="signup"){
