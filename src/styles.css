@@ -93,3 +93,5 @@
 .org-footnote svg{flex-shrink:0;color:#a57b39}
 @media(max-width:950px){.org-content{grid-template-columns:1fr}.org-detail{min-height:0}.org-access-request{grid-template-columns:1fr;gap:10px}}
 @media(max-width:760px){.auth-layout{grid-template-columns:1fr;margin:0}.auth-side{min-height:150px}.account-panel{grid-template-columns:48px 1fr;padding:18px}.account-panel>.button{grid-column:1/-1}.org-stats{grid-template-columns:repeat(2,1fr)}.org-banner{padding:14px}.org-banner b{font-size:12px}.org-heading-actions{align-self:flex-start}.org-access-request{padding:16px}.org-access-request .two-fields{grid-template-columns:1fr}.org-incident-meta{gap:6px}}
+
+.status-rejected{background:#fbeaea;color:#a64f4f}
