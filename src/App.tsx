@@ -1,15 +1,22 @@
-import React, { useMemo, useState } from "react";
-import { Activity, ArrowDownRight, ArrowRight, Bell, Check, CircleAlert, Compass, FileText, Globe2, Leaf, MapPin, Menu, Plus, Search, ShieldCheck, SlidersHorizontal, Sparkles, UploadCloud, Waves, X } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import type { User } from "@supabase/supabase-js";
+import { Activity, ArrowDownRight, ArrowRight, Bell, Building2, Check, CircleAlert, Compass, FileText, Globe2, Leaf, MapPin, Menu, Plus, Search, ShieldCheck, SlidersHorizontal, Sparkles, UploadCloud, Waves, X } from "lucide-react";
 import MapView from "./components/MapView";
+import AuthPanel from "./components/AuthPanel";
+import OrganizationWorkspace from "./components/OrganizationWorkspace";
 import { pilotObservations } from "./data";
 import { isDemoMode, submitObservation, supabase } from "./lib/supabase";
 import type { Category, Observation } from "./types";
 
-type Page = "Home" | "Explore" | "Report" | "My reports" | "Profile";
+type Page = "Home" | "Explore" | "Report" | "My reports" | "Organisation" | "Profile";
 const categories: Category[] = ["Flooding","Blocked drainage","Waste dumping","Erosion","Water pollution","Damaged infrastructure"];
 
 export default function App() {
   const [page, setPage] = useState<Page>("Home");
+  const [user,setUser] = useState<User|null>(null);
+  const [registeredReports,setRegisteredReports] = useState<Observation[]>([]);
+  useEffect(()=>{ if(!supabase)return; supabase.auth.getSession().then(({data})=>setUser(data.session?.user??null)); const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>setUser(session?.user??null)); return ()=>subscription.unsubscribe(); },[]);
+  useEffect(()=>{ let active=true; if(!supabase||!user){setRegisteredReports([]);return;} (async()=>{const {data,error}=await supabase!.from("observations").select("id,title,description,category,location_label,state,status,created_at").eq("reporter_id",user.id).order("created_at",{ascending:false}); if(!active||error)return; const cats:Record<string,Category>={flooding:"Flooding",blocked_drainage:"Blocked drainage",waste_dumping:"Waste dumping",erosion:"Erosion",water_pollution:"Water pollution",damaged_infrastructure:"Damaged infrastructure"}; const statuses:Record<string,Observation["status"]>={submitted:"Submitted",under_review:"Under review",verified:"Verified",monitoring:"Monitoring",resolved:"Resolved",rejected:"Rejected"}; setRegisteredReports((data||[]).map((r:any)=>({id:r.id,title:r.title,description:r.description,category:cats[r.category]||"Flooding",location:r.location_label||"Location not provided",state:r.state||"Nigeria",date:new Date(r.created_at).toLocaleDateString(),status:statuses[r.status]||"Submitted",severity:"Moderate",reports:1,source:"Community report"})));})(); return ()=>{active=false}; },[user?.id]);
   const [reports, setReports] = useState<Observation[]>(() => {
     try { return JSON.parse(localStorage.getItem("gs-reports") || "[]") as Observation[]; } catch { return []; }
   });
@@ -22,10 +29,11 @@ export default function App() {
   const visible = all.filter(x => (filter === "All issues" || x.category === filter) && (x.title+x.location+x.category).toLowerCase().includes(query.toLowerCase()));
   const navigate = (p: Page) => { setPage(p); setMobileMenu(false); setSelected(null); window.scrollTo({top:0,behavior:"smooth"}); };
   const saveReport = async (item: Observation, evidence?: File) => {
-    const result = await submitObservation(item, evidence);
+    const result = await submitObservation(item, evidence, user?.id ?? null);
     const saved = { ...item, id: result.id, image: undefined, lat: undefined, lng: undefined };
     const next = [saved, ...reports];
     setReports(next);
+    if(user) setRegisteredReports(current=>[{...saved},...current]);
     localStorage.setItem("gs-reports", JSON.stringify(next));
     setSaveNotice(result.warning || (isDemoMode ? "Report saved on this device in demo mode." : "Report submitted to GroundSignal and awaiting review."));
     navigate("My reports");
@@ -34,10 +42,10 @@ export default function App() {
   return <div className="app-shell">
     <aside className={mobileMenu ? "sidebar sidebar-open" : "sidebar"}>
       <div className="brand"><div className="brand-mark"><Activity size={20}/></div><div><b>GroundSignal</b><small>ENVIRONMENTAL INTELLIGENCE</small></div><button className="icon-btn close-menu" onClick={()=>setMobileMenu(false)}><X size={18}/></button></div>
-      <div className="workspace-label">COMMUNITY NETWORK</div>
+      <div className="workspace-label">GROUND SIGNAL NETWORK</div>
       <nav className="side-nav">
-        {(["Home","Explore","Report","My reports","Profile"] as Page[]).map((p) => {
-          const Icon = p==="Home" ? Activity : p==="Explore" ? Compass : p==="Report" ? Plus : p==="My reports" ? FileText : ShieldCheck;
+        {(["Home","Explore","Report","My reports","Organisation","Profile"] as Page[]).map((p) => {
+          const Icon = p==="Home" ? Activity : p==="Explore" ? Compass : p==="Report" ? Plus : p==="My reports" ? FileText : p==="Organisation" ? Building2 : ShieldCheck;
           return <button key={p} className={page===p?"nav-link active":"nav-link"} onClick={()=>navigate(p)}><Icon size={18}/><span>{p}</span>{p==="Report" && <span className="nav-plus">+</span>}</button>;
         })}
       </nav>
@@ -45,14 +53,15 @@ export default function App() {
     </aside>
     {mobileMenu && <button className="scrim" aria-label="Close menu" onClick={()=>setMobileMenu(false)}/>}
     <main className="main-area">
-      <header className="topbar"><button className="icon-btn menu-btn" onClick={()=>setMobileMenu(true)}><Menu size={20}/></button><div className="breadcrumb">GroundSignal <span>/</span> <b>{page}</b></div><div className="top-actions"><span className="demo-pill"><i/> {isDemoMode?"DEMO MODE":"CONNECTED"}</span><button className="icon-btn notification" aria-label="Notifications"><Bell size={18}/></button><div className="avatar">G</div></div></header>
+      <header className="topbar"><button className="icon-btn menu-btn" onClick={()=>setMobileMenu(true)}><Menu size={20}/></button><div className="breadcrumb">GroundSignal <span>/</span> <b>{page}</b></div><div className="top-actions"><span className="demo-pill"><i/> {isDemoMode?"DEMO MODE":user?"ACCOUNT CONNECTED":"CONNECTED"}</span><button className="icon-btn notification" aria-label="Notifications"><Bell size={18}/></button><div className="avatar">{(user?.user_metadata?.display_name||user?.email||"G").slice(0,1).toUpperCase()}</div></div></header>
       {saveNotice && <div className="save-notice" role="status">{saveNotice}</div>}
       <div className="page-wrap">
         {page==="Home" && <HomePage observations={all} onNavigate={navigate} onSelect={setSelected}/>}
         {page==="Explore" && <ExplorePage observations={visible} filter={filter} setFilter={setFilter} query={query} setQuery={setQuery} onSelect={setSelected}/>}
         {page==="Report" && <ReportPage onSave={saveReport}/>}
-        {page==="My reports" && <MyReports reports={reports} onNavigate={navigate}/>}
-        {page==="Profile" && <ProfilePage reportCount={reports.length}/>}
+        {page==="My reports" && (user ? <MyReports reports={registeredReports} onNavigate={navigate}/> : <AuthPanel user={user} onSignOut={()=>{void supabase?.auth.signOut();}}/>)}
+        {page==="Organisation" && (user ? <OrganizationWorkspace user={user}/> : <AuthPanel user={user} onSignOut={()=>{void supabase?.auth.signOut();}}/>)}
+        {page==="Profile" && <AuthPanel user={user} onSignOut={()=>{void supabase?.auth.signOut();}}/>}
       </div>
       <footer className="footer"><span>© 2026 GroundSignal</span><span>Community-powered environmental intelligence · Nigeria</span><span>Evidence first. Always.</span></footer>
     </main>
