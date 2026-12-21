@@ -17,7 +17,7 @@ export default function MapView({ observations, compact = false, onSelect }: Pro
         sources: { osm: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, attribution: "© OpenStreetMap contributors" } },
         layers: [{ id: "osm", type: "raster", source: "osm" }]
       },
-      center: [6.1, 5.3], zoom: 6.2
+      center: [8.6, 9.0], zoom: 4.6
     });
     map.current.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     return () => { map.current?.remove(); map.current = null; };
@@ -28,7 +28,7 @@ export default function MapView({ observations, compact = false, onSelect }: Pro
     markers.current.forEach(marker => marker.remove());
     markers.current = observations.filter((item): item is Observation & { lat: number; lng: number } => typeof item.lat === "number" && typeof item.lng === "number" && Number.isFinite(item.lat) && Number.isFinite(item.lng)).map(item => {
       const el = document.createElement("button");
-      el.className = "map-marker";
+      el.className = "map-marker map-marker-" + item.severity.toLowerCase();
       el.type = "button";
       el.setAttribute("aria-label", item.title);
       el.innerHTML = '<span></span>';
