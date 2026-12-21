@@ -1,0 +1,41 @@
+import { useEffect, useRef } from "react";
+import maplibregl from "maplibre-gl";
+import type { Observation } from "../types";
+
+interface Props { observations: Observation[]; compact?: boolean; onSelect?: (item: Observation) => void; }
+export default function MapView({ observations, compact = false, onSelect }: Props) {
+  const container = useRef<HTMLDivElement>(null);
+  const map = useRef<maplibregl.Map | null>(null);
+  const markers = useRef<maplibregl.Marker[]>([]);
+
+  useEffect(() => {
+    if (!container.current || map.current) return;
+    map.current = new maplibregl.Map({
+      container: container.current,
+      style: {
+        version: 8,
+        sources: { osm: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, attribution: "© OpenStreetMap contributors" } },
+        layers: [{ id: "osm", type: "raster", source: "osm" }]
+      },
+      center: [6.1, 5.3], zoom: 6.2
+    });
+    map.current.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    return () => { map.current?.remove(); map.current = null; };
+  }, []);
+
+  useEffect(() => {
+    if (!map.current) return;
+    markers.current.forEach(marker => marker.remove());
+    markers.current = observations.map(item => {
+      const el = document.createElement("button");
+      el.className = "map-marker";
+      el.type = "button";
+      el.setAttribute("aria-label", item.title);
+      el.innerHTML = '<span></span>';
+      el.addEventListener("click", () => onSelect?.(item));
+      return new maplibregl.Marker({ element: el }).setLngLat([item.lng, item.lat]).addTo(map.current!);
+    });
+  }, [observations, onSelect]);
+
+  return <div ref={container} className={compact ? "map-canvas map-compact" : "map-canvas"} />;
+}
