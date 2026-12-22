@@ -80,7 +80,7 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
   const incidentId=selected?.incident?.id;
   if(!incidentId||!real||!supabase){setEvidence([]);setEvents([]);return;}
   (async()=>{
-   const {data,error}=await supabase!.from("incident_observations").select("match_score,match_reason,relationship_status,observation:observations(id,title,description,location_label,state,lga,status,created_at,observation_media(id,storage_path,media_type))").eq("incident_id",incidentId);
+   const {data,error}=await supabase!.from("incident_observations").select("match_score,match_reason,relationship_status,observation:observations(id,title,description,location_label,state,lga,status,created_at,reporter_id,observation_media(id,storage_path,media_type))").eq("incident_id",incidentId);
    if(error){if(active)setFeedback(error.message);return;}
    const rows=await Promise.all((data||[]).map(async(row:any)=>{
     const obs=Array.isArray(row.observation)?row.observation[0]:row.observation;
@@ -99,6 +99,21 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
  },[selected?.incident?.id,real]);
 
  const stats=useMemo(()=>({open:items.filter(x=>["open","in_progress"].includes(x.investigation_status)).length,review:items.filter(x=>x.investigation_status==="open").length,monitoring:items.filter(x=>x.investigation_status==="monitoring").length,closed:items.filter(x=>x.investigation_status==="resolved").length}),[items]);
+
+ const memory=useMemo(()=>{
+  const dates=evidence.map((item:any)=>new Date(item.created_at)).filter((date:Date)=>Number.isFinite(date.getTime())).sort((a:Date,b:Date)=>a.getTime()-b.getTime());
+  const reporters=new Set(evidence.map((item:any)=>item.reporter_id).filter(Boolean));
+  const first=dates[0]||null;
+  const latest=dates[dates.length-1]||null;
+  const ageDays=latest?Math.floor((Date.now()-latest.getTime())/86400000):null;
+  const gaps:{title:string;detail:string}[]=[];
+  if(reporters.size===0) gaps.push({title:"Reporter independence is unknown",detail:"The linked records do not contain enough reporter identity information to establish independent corroboration."});
+  else if(reporters.size===1) gaps.push({title:"Independent corroboration needed",detail:"Only one distinct reporter is identifiable in the linked evidence. A separate observation would strengthen this case."});
+  if(ageDays===null||ageDays>30) gaps.push({title:"Current condition is unknown",detail:ageDays===null?"No dated observation is linked yet.":"The latest linked observation is more than 30 days old. Request a fresh field check."});
+  if(!evidence.some((item:any)=>item.media?.some((media:any)=>Boolean(media.url)))) gaps.push({title:"Visual evidence is missing",detail:"No accessible photo is linked to this incident. A current, safely captured image could help assess the condition."});
+  if(!evidence.some((item:any)=>item.analysis?.result)) gaps.push({title:"AI assessment is unavailable",detail:"No completed AI analysis is attached. This is an information gap, not evidence that the incident is absent."});
+  return {first,latest,reporters:reporters.size,ageDays,gaps};
+ },[evidence]);
 
  const joinDemo=async()=>{
   if(!supabase||joining)return;setJoining(true);setFeedback("");
@@ -175,6 +190,18 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
    </section>
    <aside className="panel org-detail">
     {selected?<><div className="eyebrow">INVESTIGATION DETAIL</div><h3>{selected.incident?.title}</h3><p className="org-detail-summary">{selected.incident?.summary}</p><div className="detail-pair"><span>Priority score</span><b>{selected.incident?.priority_score??"Not scored"}</b></div>{selected.incident?.priority_breakdown&&Object.keys(selected.incident.priority_breakdown).length>0?<div className="priority-breakdown"><h4>Priority components</h4>{Object.entries(selected.incident.priority_breakdown).map(([key,value])=><div className="priority-component" key={key}><span><b>{key.replaceAll("_"," ")}</b><small>{value.basis}</small></span><em>{value.score}/100 · {Math.round(value.weight*100)}%</em></div>)}<p>Prototype triage index, not a calibrated probability, hazard forecast or official risk rating.</p></div>:<p className="priority-disclaimer">Priority is illustrative for this sample record. Live triage components appear after the AI pipeline is configured.</p>}<div className="detail-pair"><span>Publication</span><b>{selected.incident?.publication_status?.replaceAll("_"," ")}</b></div><div className="detail-pair"><span>Current status</span><b>{selected.investigation_status.replaceAll("_"," ")}</b></div>
+     <section className="environmental-memory">
+      <div className="memory-heading"><span className="eyebrow">ENVIRONMENTAL MEMORY</span><span className="memory-count">{evidence.length} linked observation{evidence.length===1?"":"s"}</span></div>
+      <h4>What do we know over time?</h4>
+      <div className="memory-facts">
+       <div><small>First recorded</small><b>{memory.first?memory.first.toLocaleDateString():"Not established"}</b></div>
+       <div><small>Latest observation</small><b>{memory.latest?memory.latest.toLocaleDateString():"No dated evidence"}</b></div>
+       <div><small>Identifiable reporters</small><b>{memory.reporters>0?memory.reporters:"Unknown"}</b></div>
+      </div>
+      <div className="memory-gap-head"><b>Evidence gaps</b><span>{memory.gaps.length} to address</span></div>
+      {memory.gaps.length===0?<p className="memory-complete">No obvious evidence gaps were detected by these basic checks. Human review is still required.</p>:<div className="memory-gap-list">{memory.gaps.map((gap,index)=><div className="memory-gap" key={gap.title}><span>{String(index+1).padStart(2,"0")}</span><div><b>{gap.title}</b><p>{gap.detail}</p></div></div>)}</div>}
+      <p className="memory-method">These are transparent completeness checks based on linked records, dates and available media. They do not establish causation, severity or whether a hazard is present.</p>
+     </section>
      <div className="evidence-review"><h4>Linked observations <span>{evidence.length}</span></h4>{evidence.length===0?<p>No linked observation evidence is available for this incident yet.</p>:evidence.map((ev:any)=><div className="evidence-item" key={ev.id}><b>{ev.title}</b><p>{ev.description}</p><small>{ev.location_label||"Location pending"}, {ev.state||"Nigeria"} · {ev.status} · {ev.relationship_status||"proposed"}</small>{ev.analysis&&<div className="ai-evidence"><b>AI-assisted review · {ev.analysis.model}</b><p>{ev.analysis.result?.observed_details||"No visual summary returned."}</p><small>Suggested category: {ev.analysis.result?.suggested_category||"Unclear"} · Visible severity: {ev.analysis.result?.visible_severity||"Unclear"} · Confidence: {ev.analysis.result?.confidence_label||"Unclear"}</small><p className="ai-limitations">{(ev.analysis.result?.limitations||[]).join(" · ")}</p></div>}{ev.media?.filter((m:any)=>m.url).map((m:any,i:number)=><img key={i} src={m.url} alt="Community-submitted supporting evidence"/>)}</div>)}</div>
      <div className="event-history"><h4>Activity history <span>{events.length}</span></h4>{events.length===0?<p>No activity has been recorded yet.</p>:events.map((event:any,index:number)=><div className="event-row" key={event.created_at+index}><i/><span><b>{String(event.event_type).replaceAll("_"," ")}</b><small>{new Date(event.created_at).toLocaleString()} · {event.details?.simulated?"Demo record":"Workspace activity"}</small></span></div>)}</div>
      <label className="org-notes-label">Investigation notes<textarea rows={4} value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Record what has been checked, what remains uncertain, and the next action."/></label>
