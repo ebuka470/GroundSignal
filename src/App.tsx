@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { Activity, ArrowRight, Building2, Check, CircleAlert, Compass, FileText, FileSearch, Globe2, MapPin, Plus, Search, ShieldCheck, SlidersHorizontal, UploadCloud, X } from "lucide-react";
+import { Activity, ArrowRight, Building2, Check, CircleAlert, Compass, FileText, FileSearch, Globe2, MapPin, Menu, Plus, Search, ShieldCheck, SlidersHorizontal, UploadCloud, X } from "lucide-react";
 import MapView from "./components/MapView";
 import AuthPanel from "./components/AuthPanel";
 import OrganizationWorkspace from "./components/OrganizationWorkspace";
@@ -60,7 +60,7 @@ export default function App() {
 
   return <div className="app-shell">
     <main className="main-area">
-      <header className="topbar"><div className="appbar-brand"><span className="appbar-mark"><img src="/logo.png" alt=""/></span><b>GroundSignal</b></div><div className="appbar-page">{page==="Organisation"?"Response workspace":page}</div><div className="top-actions"><span className="demo-pill"><i/> {isDemoMode?"DEMO":user?"ACCOUNT":"GUEST"}</span><button className="avatar avatar-button" aria-label="Open profile" onClick={()=>navigate("Profile")}>{(user?.user_metadata?.display_name||user?.email||"G").slice(0,1).toUpperCase()}</button></div></header>
+      <header className="topbar"><button className="mobile-menu-trigger" aria-label="Open navigation menu" aria-expanded={mobileMenu} onClick={()=>setMobileMenu(true)}><Menu size={20}/></button><div className="appbar-brand"><span className="appbar-mark"><img src="/logo.png" alt=""/></span><b>GroundSignal</b></div><div className="appbar-page">{page==="Organisation"?"Response workspace":page}</div><div className="top-actions"><span className="demo-pill"><i/> {isDemoMode?"DEMO":user?"ACCOUNT":"GUEST"}</span><button className="avatar avatar-button" aria-label="Open profile" onClick={()=>navigate("Profile")}>{(user?.user_metadata?.display_name||user?.email||"G").slice(0,1).toUpperCase()}</button></div></header>
       {saveNotice && <div className="save-notice" role="status">{saveNotice}</div>}
       <div className="page-wrap">
         {page==="Home" && <HomePage observations={all} onNavigate={navigate} onSelect={setSelected}/>}
@@ -70,7 +70,7 @@ export default function App() {
         {page==="Organisation" && (user ? <OrganizationWorkspace user={user}/> : <AuthPanel user={user} onSignOut={()=>{void supabase?.auth.signOut();}}/>)}
         {page==="Profile" && <ProfileHub user={user} reports={user?registeredReports:reports} onNavigate={navigate} onSignOut={()=>{void supabase?.auth.signOut();}} themePreference={themePreference} onThemeChange={setThemePreference}/>}
       </div>
-      <footer className="footer"><span>© 2026 GroundSignal</span><span>Community reports · Environmental response · Nigeria</span><span>Evidence first. Always.</span></footer>
+      <footer className="footer"><span>© 2026 GroundSignal</span><span>Community reports · Environmental response · Nigeria</span><span>Evidence first. Always.</span></footer><nav className="mobile-bottom-nav" aria-label="Primary navigation">{(["Home","Explore","Report","Profile"] as Page[]).map((p)=>{const Icon=p==="Home"?Activity:p==="Explore"?Compass:p==="Report"?Plus:ShieldCheck;return <button key={p} className={page===p||(p==="Profile"&&page==="Organisation")?"mobile-nav-link active":"mobile-nav-link"} aria-current={page===p?"page":undefined} onClick={()=>navigate(p)}><Icon size={19}/><span>{p==="Profile"?"You":p}</span></button>;})}</nav>
     <aside className={mobileMenu ? "sidebar sidebar-open" : "sidebar"}>
       <div className="brand"><div className="brand-mark"><img src="/logo.png" alt=""/></div><div><b>GroundSignal</b><small>COMMUNITY RESPONSE</small></div><button className="icon-btn close-menu" onClick={()=>setMobileMenu(false)}><X size={18}/></button></div>
       <div className="workspace-label">COMMUNITY & RESPONSE</div>
