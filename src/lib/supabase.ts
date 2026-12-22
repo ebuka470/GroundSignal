@@ -11,7 +11,8 @@ export async function submitObservation(item: Observation, evidence?: File, repo
   if (followupCode?.trim() && !reporterId) throw new Error("Sign in before submitting a requested follow-up observation.");
   if (evidence && !["image/jpeg","image/png","image/webp"].includes(evidence.type)) throw new Error("Only JPG, PNG and WebP photos are supported.");
   if (evidence && evidence.size > 10 * 1024 * 1024) throw new Error("Photos must be 10 MB or smaller.");
-  // Guest reports stay local to this browser; only signed-in reports are sent to Supabase.\n  if (!reporterId || !supabase) return { id: item.id };
+  // Guest reports stay local to this browser; only signed-in reports are sent to Supabase.
+  if (!reporterId || !supabase) return { id: item.id };
   const id = crypto.randomUUID();
   const categoryMap: Record<Category, string> = {
     "Flooding": "flooding",
