@@ -25,6 +25,9 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
  const [selected,setSelected]=useState<WorkItem|null>(null);
  const [evidence,setEvidence]=useState<any[]>([]);
  const [events,setEvents]=useState<any[]>([]);
+ const [followupRequests,setFollowupRequests]=useState<any[]>([]);
+ const [followupPrompt,setFollowupPrompt]=useState("Please share a current observation of this location. Describe what has changed since the earlier report and include a photo if it is safe to do so.");
+ const [creatingFollowup,setCreatingFollowup]=useState(false);
  const [notes,setNotes]=useState("");
  const [feedback,setFeedback]=useState("");
  const [requestName,setRequestName]=useState("");
@@ -78,7 +81,7 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
  useEffect(()=>{
   let active=true;
   const incidentId=selected?.incident?.id;
-  if(!incidentId||!real||!supabase){setEvidence([]);setEvents([]);return;}
+  if(!incidentId||!real||!supabase){setEvidence([]);setEvents([]);setFollowupRequests([]);return;}
   (async()=>{
    const {data,error}=await supabase!.from("incident_observations").select("match_score,match_reason,relationship_status,observation:observations(id,title,description,location_label,state,lga,status,created_at,reporter_id,observation_media(id,storage_path,media_type))").eq("incident_id",incidentId);
    if(error){if(active)setFeedback(error.message);return;}
@@ -93,7 +96,8 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
     return {...obs,match_score:row.match_score,match_reason:row.match_reason,relationship_status:row.relationship_status,media,analysis:analyses?.[0]||null};
    }));
    const {data:eventRows}=await supabase!.from("incident_events").select("event_type,details,created_at,actor_id").eq("incident_id",incidentId).order("created_at",{ascending:false}).limit(12);
-   if(active){setEvidence(rows.filter(Boolean));setEvents(eventRows||[]);}
+   const {data:requestRows}=await supabase!.from("incident_followup_requests").select("id,request_code,prompt,status,created_at,fulfilled_at,fulfilled_observation_id").eq("incident_id",incidentId).order("created_at",{ascending:false}).limit(10);
+   if(active){setEvidence(rows.filter(Boolean));setEvents(eventRows||[]);setFollowupRequests(requestRows||[]);}
   })();
   return()=>{active=false;};
  },[selected?.incident?.id,real]);
@@ -138,6 +142,20 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
   if(error){setFeedback(error.message);return;}
   if(item.incident?.id)await supabase.from("incident_events").insert({incident_id:item.incident.id,actor_id:user?.id,event_type:"investigation_assigned",details:{assignee_id:user?.id,simulated:item.is_demo}});
   setFeedback("Investigation assigned to your account.");setSelected(null);await load();
+ };
+ const createFollowupRequest=async()=>{
+  if(!supabase||!selected?.incident?.id||!orgId||!canEdit||creatingFollowup)return;
+  setCreatingFollowup(true);setFeedback("");
+  const {data,error}=await supabase.from("incident_followup_requests").insert({
+   incident_id:selected.incident.id,organization_id:orgId,requested_by:user?.id,
+   prompt:followupPrompt.trim()||"Please share a current observation of this location and describe what has changed.",
+   is_demo:selected.is_demo
+  }).select("id,request_code,prompt,status,created_at,fulfilled_at,fulfilled_observation_id").single();
+  if(error){setFeedback("Unable to create follow-up request: "+error.message);setCreatingFollowup(false);return;}
+  setFollowupRequests(current=>[data,...current]);
+  const event=await supabase.from("incident_events").insert({incident_id:selected.incident.id,actor_id:user?.id,event_type:"followup_requested",details:{request_id:data.id,simulated:selected.is_demo}});
+  setFeedback(event.error?"Follow-up request created, but its activity event could not be recorded.":"Follow-up request created. Share its code with a signed-in resident.");
+  setCreatingFollowup(false);
  };
  const claimIncident=async(incident:Incident)=>{
   if(!supabase||!orgId||!canEdit)return;
@@ -201,6 +219,13 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
       <div className="memory-gap-head"><b>Evidence gaps</b><span>{memory.gaps.length} to address</span></div>
       {memory.gaps.length===0?<p className="memory-complete">No obvious evidence gaps were detected by these basic checks. Human review is still required.</p>:<div className="memory-gap-list">{memory.gaps.map((gap,index)=><div className="memory-gap" key={gap.title}><span>{String(index+1).padStart(2,"0")}</span><div><b>{gap.title}</b><p>{gap.detail}</p></div></div>)}</div>}
       <p className="memory-method">These are transparent completeness checks based on linked records, dates and available media. They do not establish causation, severity or whether a hazard is present.</p>
+     </section>
+     <section className="followup-panel">
+      <div className="followup-panel-head"><div><span className="eyebrow">CONTINUE THE RECORD</span><h4>Request a follow-up observation</h4></div><span className="followup-total">{followupRequests.filter((r:any)=>r.status==="open").length} open</span></div>
+      <p>Ask someone to document the current condition. Their new observation will be attached to this incident without changing the original report.</p>
+      {canEdit&&<><label className="followup-prompt-label">What should the resident check?<textarea rows={3} value={followupPrompt} onChange={e=>setFollowupPrompt(e.target.value)} maxLength={500}/></label><button className="button button-primary followup-create" disabled={creatingFollowup} onClick={()=>void createFollowupRequest()}>{creatingFollowup?"Creating request…":"Create follow-up request"} <ArrowRight size={15}/></button></>}
+      <div className="followup-request-list">{followupRequests.length===0?<small>No follow-up requests yet.</small>:followupRequests.map((request:any)=><div className="followup-request" key={request.id}><div><b>{request.status==="fulfilled"?"Observation received":request.status==="cancelled"?"Request cancelled":"Awaiting observation"}</b><p>{request.prompt}</p><small>{new Date(request.created_at).toLocaleString()}</small></div>{request.status==="open"&&<div className="followup-code"><code>{request.request_code}</code><button type="button" className="text-button" onClick={()=>{void navigator.clipboard?.writeText(request.request_code);setFeedback("Follow-up code copied.");}}>Copy code</button></div>}</div>)}</div>
+      <small className="followup-help">Share the code with a resident. They sign in, open Report an observation, enter the code, and submit their current evidence. Do not publish private or sensitive location details.</small>
      </section>
      <div className="evidence-review"><h4>Linked observations <span>{evidence.length}</span></h4>{evidence.length===0?<p>No linked observation evidence is available for this incident yet.</p>:evidence.map((ev:any)=><div className="evidence-item" key={ev.id}><b>{ev.title}</b><p>{ev.description}</p><small>{ev.location_label||"Location pending"}, {ev.state||"Nigeria"} · {ev.status} · {ev.relationship_status||"proposed"}</small>{ev.analysis&&<div className="ai-evidence"><b>AI-assisted review · {ev.analysis.model}</b><p>{ev.analysis.result?.observed_details||"No visual summary returned."}</p><small>Suggested category: {ev.analysis.result?.suggested_category||"Unclear"} · Visible severity: {ev.analysis.result?.visible_severity||"Unclear"} · Confidence: {ev.analysis.result?.confidence_label||"Unclear"}</small><p className="ai-limitations">{(ev.analysis.result?.limitations||[]).join(" · ")}</p></div>}{ev.media?.filter((m:any)=>m.url).map((m:any,i:number)=><img key={i} src={m.url} alt="Community-submitted supporting evidence"/>)}</div>)}</div>
      <div className="event-history"><h4>Activity history <span>{events.length}</span></h4>{events.length===0?<p>No activity has been recorded yet.</p>:events.map((event:any,index:number)=><div className="event-row" key={event.created_at+index}><i/><span><b>{String(event.event_type).replaceAll("_"," ")}</b><small>{new Date(event.created_at).toLocaleString()} · {event.details?.simulated?"Demo record":"Workspace activity"}</small></span></div>)}</div>
