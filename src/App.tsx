@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { Activity, ArrowDownRight, ArrowRight, Bell, Building2, Check, CircleAlert, Compass, FileText, Globe2, Leaf, MapPin, Menu, Plus, Search, ShieldCheck, SlidersHorizontal, Sparkles, UploadCloud, Waves, X } from "lucide-react";
+import { Activity, ArrowRight, Bell, Building2, Check, CircleAlert, Compass, FileText, FileSearch, Globe2, MapPin, Menu, Plus, Search, ShieldCheck, SlidersHorizontal, UploadCloud, X } from "lucide-react";
 import MapView from "./components/MapView";
 import AuthPanel from "./components/AuthPanel";
 import OrganizationWorkspace from "./components/OrganizationWorkspace";
