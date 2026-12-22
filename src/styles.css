@@ -483,3 +483,63 @@ input,select,textarea{color:var(--gs-ink)}
  .queue-search{min-height:46px}
 }
 @media(max-width:380px){.home-hero h1{font-size:31px}.memory-steps article{min-height:185px}}
+
+
+/* App-shell refinement: native-feeling mobile navigation and compact app bar */
+.appbar-brand{display:flex;align-items:center;gap:9px;color:var(--gs-forest);font-size:15px;letter-spacing:-.03em}
+.appbar-mark{width:29px;height:29px;display:grid;place-items:center;background:var(--gs-lime);border-radius:8px;color:var(--gs-forest)}
+.appbar-page{margin-left:18px;padding-left:18px;border-left:1px solid var(--gs-line);font-size:13px;font-weight:650;color:#52645d}
+.avatar-button{border:0;cursor:pointer;font:700 13px Inter,sans-serif}
+.profile-hub{display:grid;gap:17px}
+.profile-intro h1{font-size:29px;line-height:1.15;margin:5px 0;color:var(--gs-ink)}
+.profile-intro p{margin:0;color:var(--gs-muted);font-size:14px}
+.profile-switch{display:flex;gap:6px;padding:5px;background:#e9ede5;border-radius:10px;width:max-content;max-width:100%}
+.profile-switch button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 13px;border:0;border-radius:7px;background:transparent;color:#5d6c64;font:650 13px Inter,sans-serif;white-space:nowrap}
+.profile-switch button.active{background:#fffefa;color:var(--gs-forest);box-shadow:0 1px 4px #1b342410}
+.organisation-entry{max-width:650px;padding:23px}
+.organisation-entry h2{font-size:21px;margin:8px 0}
+.organisation-entry p{font-size:14px;line-height:1.65;color:var(--gs-muted);max-width:55ch}
+@media(max-width:760px){
+ html,body,#root{min-height:100%;background:#f5f3ea}
+ body{overscroll-behavior-y:contain}
+ .app-shell{min-height:100dvh}
+ .sidebar{height:calc(66px + env(safe-area-inset-bottom));min-height:calc(66px + env(safe-area-inset-bottom));padding:5px 12px calc(5px + env(safe-area-inset-bottom));background:#fffefa;border-top:1px solid #e2e7de;box-shadow:0 -4px 18px #1b34240c}
+ .side-nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ .nav-link{position:relative;min-height:0;padding:5px 3px 3px;color:#718078;border-radius:9px;font-size:10px;letter-spacing:.01em}
+ .nav-link svg{width:21px;height:21px;stroke-width:1.9}
+ .nav-link.active{background:transparent;box-shadow:none;color:var(--gs-forest)}
+ .nav-link.active:before{content:"";position:absolute;top:1px;width:31px;height:3px;border-radius:4px;background:var(--gs-teal)}
+ .main-area{padding-bottom:calc(76px + env(safe-area-inset-bottom));min-height:100dvh}
+ .topbar{height:58px;min-height:58px;padding:0 16px;position:sticky;top:0;z-index:25;background:#f5f3ea;border:0;border-bottom:1px solid #e8e9df;box-shadow:none}
+ .appbar-brand{font-size:14px;gap:7px}
+ .appbar-mark{width:27px;height:27px;border-radius:8px}
+ .appbar-page{display:none}
+ .top-actions{gap:8px}
+ .demo-pill{font-size:9px;letter-spacing:.04em;padding:6px 8px;border-radius:20px}
+ .avatar-button{width:31px;height:31px;min-width:31px;padding:0;border-radius:50%}
+ .page-wrap{padding:17px 15px 25px}
+ .page-heading{margin-bottom:17px}
+ .page-heading .eyebrow{margin-bottom:4px}
+ .page-heading h1{font-size:27px;letter-spacing:-.045em}
+ .page-heading p{font-size:13px;line-height:1.5;max-width:42ch}
+ .footer{display:none}
+ .save-notice{margin:10px 14px 0;padding:11px 13px;border-radius:9px;font-size:12px}
+ .profile-hub{gap:14px}
+ .profile-intro h1{font-size:27px}
+ .profile-intro p{font-size:13px;line-height:1.5}
+ .profile-switch{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:4px}
+ .profile-switch button{min-width:0;padding:8px 4px;font-size:11px;gap:5px}
+ .profile-switch button svg{width:15px;height:15px}
+ .organisation-entry{padding:17px}
+}
+@media(max-width:370px){
+ .sidebar{padding-left:7px;padding-right:7px}
+ .nav-link{font-size:9px}
+ .demo-pill{font-size:8px}
+ .profile-switch button{font-size:10px}
+}
+@media(min-width:761px){
+ .appbar-brand{display:none}
+ .appbar-page{display:block;margin-left:0;padding-left:0;border:0;font-size:14px;font-weight:700;color:var(--gs-ink)}
+ .sidebar .side-nav{display:flex;flex-direction:column}
+}
