@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { CalendarClock, ClipboardCheck, Plus, RotateCcw, Save } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
-type EvidenceOption = { id: string; title: string };
+type EvidenceOption = { id: string; title: string; reportDetails?: Record<string, string> };
 type Assignment = {
   id: string; team_name: string | null; instructions: string | null; status: string;
   due_at: string | null; assigned_to: string | null; completed_at: string | null; created_at: string;
@@ -207,7 +207,7 @@ export default function IncidentOperations({ incidentId, investigationId, organi
   return <section className="ops-panel">
     <div className="ops-heading"><div><span className="eyebrow">OPERATIONAL WORKFLOW</span><h4>Assignment & intervention</h4><p>Record who is responsible, what work is planned and what evidence supports completion.</p></div><span className="ops-record-count">{assignments.length} assignments · {interventions.length} interventions</span></div>
 
-    {fields.length > 0 && <div className="ops-subpanel">
+    <div className="ops-subpanel ops-reported"><div className="ops-subheading"><div><span className="eyebrow">COMMUNITY INTAKE</span><h5>Reporter-provided details</h5></div></div>{evidence.some(item => Object.keys(item.reportDetails || {}).length > 0) ? evidence.filter(item => Object.keys(item.reportDetails || {}).length > 0).map(item => <div className="ops-reported-record" key={item.id}><b>{item.title}</b><dl>{Object.entries(item.reportDetails || {}).map(([key,value]) => <div key={key}><dt>{key.replaceAll("_"," ")}</dt><dd>{value}</dd></div>)}</dl></div>) : <p className="ops-empty">No structured category-specific details were submitted with the linked observations.</p>}<p className="ops-disclaimer">These are unverified details supplied by reporters. They are not AI-confirmed visual findings.</p></div>\n\n    {fields.length > 0 && <div className="ops-subpanel">
       <div className="ops-subheading"><div><span className="eyebrow">CATEGORY-SPECIFIC INTAKE</span><h5>{category === "blocked_drainage" ? "Drainage maintenance details" : "Waste-removal details"}</h5></div>{workflowDetails.updated_at && <small>Updated {new Date(workflowDetails.updated_at).toLocaleDateString()}</small>}</div>
       <div className="ops-fields">
         {fields.map(field => <label className="ops-field" key={field.key}>{field.label}<select value={detailFields[field.key] || field.options[field.options.length - 1]} onChange={e => setDetailFields(current => ({ ...current, [field.key]: e.target.value }))} disabled={!canEdit}>{field.options.map(option => <option key={option}>{option}</option>)}</select></label>)}
