@@ -42,18 +42,6 @@ export default function App() {
   };
 
   return <div className="app-shell">
-    <aside className={mobileMenu ? "sidebar sidebar-open" : "sidebar"}>
-      <div className="brand"><div className="brand-mark"><Activity size={20}/></div><div><b>GroundSignal</b><small>ENVIRONMENTAL INTELLIGENCE</small></div><button className="icon-btn close-menu" onClick={()=>setMobileMenu(false)}><X size={18}/></button></div>
-      <div className="workspace-label">GROUND SIGNAL NETWORK</div>
-      <nav className="side-nav" aria-label="Main navigation">
-        {(["Home","Explore","Report","Profile"] as Page[]).map((p) => {
-          const Icon = p==="Home" ? Activity : p==="Explore" ? Compass : p==="Report" ? Plus : ShieldCheck;
-          return <button key={p} className={(page===p || (p==="Profile" && page==="Organisation"))?"nav-link active":"nav-link"} onClick={()=>navigate(p)}><Icon size={19}/><span>{p==="Profile"?"You":p}</span></button>;
-        })}
-      </nav>
-      <div className="sidebar-bottom"><div className="network-card"><div className="network-icon"><Globe2 size={17}/></div><div><b>Nigeria-wide demo</b><span>37 states & FCT · simulated</span></div><span className="live-dot"/></div><div className="sidebar-foot">Built for communities.<br/>Grounded in evidence.</div></div>
-    </aside>
-    {mobileMenu && <button className="scrim" aria-label="Close menu" onClick={()=>setMobileMenu(false)}/>}
     <main className="main-area">
       <header className="topbar"><div className="appbar-brand"><span className="appbar-mark"><Activity size={17}/></span><b>GroundSignal</b></div><div className="appbar-page">{page==="Organisation"?"Workspace":page}</div><div className="top-actions"><span className="demo-pill"><i/> {isDemoMode?"DEMO":user?"ACCOUNT":"GUEST"}</span><button className="avatar avatar-button" aria-label="Open profile" onClick={()=>navigate("Profile")}>{(user?.user_metadata?.display_name||user?.email||"G").slice(0,1).toUpperCase()}</button></div></header>
       {saveNotice && <div className="save-notice" role="status">{saveNotice}</div>}
@@ -66,6 +54,18 @@ export default function App() {
         {page==="Profile" && <ProfileHub user={user} reports={user?registeredReports:reports} onNavigate={navigate} onSignOut={()=>{void supabase?.auth.signOut();}}/>}
       </div>
       <footer className="footer"><span>© 2026 GroundSignal</span><span>Community-powered environmental intelligence · Nigeria</span><span>Evidence first. Always.</span></footer>
+    <aside className={mobileMenu ? "sidebar sidebar-open" : "sidebar"}>
+      <div className="brand"><div className="brand-mark"><Activity size={20}/></div><div><b>GroundSignal</b><small>ENVIRONMENTAL INTELLIGENCE</small></div><button className="icon-btn close-menu" onClick={()=>setMobileMenu(false)}><X size={18}/></button></div>
+      <div className="workspace-label">GROUND SIGNAL NETWORK</div>
+      <nav className="side-nav" aria-label="Main navigation">
+        {(["Home","Explore","Report","Profile"] as Page[]).map((p) => {
+          const Icon = p==="Home" ? Activity : p==="Explore" ? Compass : p==="Report" ? Plus : ShieldCheck;
+          return <button key={p} className={(page===p || (p==="Profile" && page==="Organisation"))?"nav-link active":"nav-link"} onClick={()=>navigate(p)}><Icon size={19}/><span>{p==="Profile"?"You":p}</span></button>;
+        })}
+      </nav>
+      <div className="sidebar-bottom"><div className="network-card"><div className="network-icon"><Globe2 size={17}/></div><div><b>Nigeria-wide demo</b><span>37 states & FCT · simulated</span></div><span className="live-dot"/></div><div className="sidebar-foot">Built for communities.<br/>Grounded in evidence.</div></div>
+    </aside>
+    {mobileMenu && <button className="scrim" aria-label="Close menu" onClick={()=>setMobileMenu(false)}/>}
     </main>
     {selected && <div className="modal-backdrop" onClick={()=>setSelected(null)}><section className="incident-modal" onClick={e=>e.stopPropagation()}><button className="icon-btn modal-close" onClick={()=>setSelected(null)}><X size={18}/></button><div className="eyebrow">OBSERVATION · {selected.id}</div><h2>{selected.title}</h2><p>{selected.description}</p><div className="modal-meta"><span><MapPin size={14}/>{selected.location}, {selected.state}</span><span>{selected.date}</span></div><div className="modal-row"><span className="tag">{selected.category}</span><span className={"status status-"+selected.status.toLowerCase().replaceAll(" ","-")}>{selected.status}</span></div><div className="notice"><ShieldCheck size={17}/> {selected.source==="Pilot example"?"Illustrative pilot record. This is not a live verified incident.":"Community-submitted observation. Independent verification is pending."}</div></section></div>}
   </div>;
