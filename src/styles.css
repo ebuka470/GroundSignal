@@ -545,3 +545,28 @@ input,select,textarea{color:var(--gs-ink)}
 }
 
 @media(max-width:760px){.profile-switch:not(.has-org){grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Investigation case-file treatment */
+.org-detail{align-self:start;max-height:calc(100vh - 112px);overflow-y:auto;scrollbar-width:thin}
+.casefile-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-2px 0 17px}
+.casefile-back{display:none}
+.casefile-meta{display:grid;grid-template-columns:1.2fr 1fr .8fr;gap:9px;padding:13px 0 16px;margin:14px 0 17px;border-top:1px solid var(--gs-line);border-bottom:1px solid var(--gs-line)}
+.casefile-meta span{display:grid;gap:5px;min-width:0}
+.casefile-meta small{font-size:9px;letter-spacing:.08em;color:var(--gs-muted);font-weight:750}
+.casefile-meta b{font-size:11px;line-height:1.4;color:var(--gs-ink);overflow-wrap:anywhere}
+@media(max-width:760px){
+ .org-detail-open{position:fixed;z-index:45;inset:7px 0 0;width:100%;height:calc(100dvh - 7px);max-height:none;overflow-y:auto;overscroll-behavior:contain;border:1px solid #e3e8df;border-radius:19px 19px 0 0;padding:18px 16px calc(105px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px #132c2430;background:#fffefa}
+ .org-detail-open .casefile-back{display:inline-flex;min-height:36px;padding:8px 11px;font-size:11px}
+ .org-detail-open .casefile-top{position:sticky;top:-18px;z-index:2;margin:-18px -16px 17px;padding:13px 16px;background:#fffefa;border-bottom:1px solid var(--gs-line)}
+ .org-detail-open .casefile-top .eyebrow{font-size:9px;text-align:right}
+ .org-detail-open>h3{font-size:21px;line-height:1.2;letter-spacing:-.035em}
+ .org-detail-open .org-detail-summary{font-size:13px;line-height:1.6}
+ .casefile-meta{grid-template-columns:1fr 1fr;gap:12px}
+ .casefile-meta span:first-child{grid-column:1/-1}
+ .org-detail-open .environmental-memory,.org-detail-open .followup-panel,.org-detail-open .evidence-review,.org-detail-open .event-history{margin-top:17px}
+ .org-detail-open .evidence-item{padding:13px 0}
+ .org-detail-open .evidence-item img{width:100%;max-height:260px;object-fit:cover;border-radius:10px}
+ .org-detail-open .org-actions{position:sticky;bottom:-1px;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:12px 0 max(10px,env(safe-area-inset-bottom));background:#fffefa;border-top:1px solid var(--gs-line)}
+ .org-detail-open .org-actions .button{min-height:42px;font-size:11px}
+}
