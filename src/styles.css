@@ -165,3 +165,42 @@
 .org-workspace-select{min-width:150px;max-width:220px;padding:8px 30px 8px 10px;border:1px solid #dce5dc;border-radius:8px;background:#fff;color:#20382e;font-size:12px;font-weight:700;letter-spacing:0}
 .org-workspace-select:focus{outline:2px solid #3edca1;outline-offset:2px}
 @media(max-width:640px){.org-heading-actions{flex-wrap:wrap;justify-content:flex-end}.org-workspace-select{max-width:170px;min-width:130px}}
+
+
+/* Mobile containment for the organisation workspace */
+.org-workspace{width:100%;max-width:100%;min-width:0}
+.org-workspace *{min-width:0}
+.org-content,.org-content>*,.org-stats,.org-stat,.org-queue,.org-detail,.org-available,.org-access-request,.request-history,.admin-requests{min-width:0;max-width:100%}
+.org-content{grid-template-columns:minmax(0,1fr) minmax(0,.8fr)}
+.org-incident,.available-card,.org-banner,.org-incident-meta,.priority-component,.admin-request-row,.request-row{min-width:0;max-width:100%}
+.org-incident>b,.org-incident>p,.available-card>b,.available-card>p,.org-banner b,.org-banner span,.org-detail h3,.org-detail-summary,.evidence-item,.event-row,.admin-request-row p{overflow-wrap:anywhere;word-break:break-word}
+.org-access-request form,.org-access-request label,.org-access-request input,.org-access-request select,.org-access-request textarea{min-width:0;max-width:100%}
+.org-heading-actions{min-width:0;max-width:100%;flex-wrap:wrap}
+.org-workspace-select{width:100%;max-width:min(220px,100%);min-width:0}
+@media(max-width:950px){.org-content{grid-template-columns:minmax(0,1fr)}.org-content>*{width:100%}}
+@media(max-width:760px){
+ .org-workspace{gap:12px}
+ .org-heading-actions{width:100%;justify-content:flex-start;align-items:flex-end;gap:8px}
+ .org-switcher-label{flex:1 1 150px;min-width:0;max-width:100%}
+ .org-workspace-select{max-width:100%;width:100%}
+ .org-banner{align-items:flex-start;flex-wrap:wrap;padding:13px;gap:10px}
+ .org-banner>div:nth-child(2){flex:1 1 calc(100% - 60px);min-width:0}
+ .org-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .org-stat{padding:11px;overflow:hidden}
+ .org-stat>span{align-items:flex-start;line-height:1.4;overflow-wrap:anywhere}
+ .org-stat>b{font-size:21px}
+ .org-content{grid-template-columns:minmax(0,1fr);gap:10px}
+ .org-queue,.org-detail{padding:13px}
+ .org-incident{padding:11px}
+ .org-incident-top{align-items:flex-start;gap:8px;flex-wrap:wrap}
+ .org-incident-meta{align-items:flex-start}
+ .org-access-request{grid-template-columns:minmax(0,1fr);padding:13px;gap:12px}
+ .org-access-request form{width:100%;grid-template-columns:minmax(0,1fr);gap:10px}
+ .org-access-request .two-fields{grid-template-columns:minmax(0,1fr);gap:10px}
+ .available-grid{grid-template-columns:minmax(0,1fr)}
+ .available-card{overflow:hidden}
+ .priority-component{flex-wrap:wrap}
+ .admin-request-row{align-items:stretch}
+ .admin-request-row .org-actions{width:100%;flex-wrap:wrap}
+ .request-row{flex-wrap:wrap}
+}
