@@ -1347,3 +1347,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 :root[data-theme="dark"] .main-area .auth-message{background:#29352b;color:#c5d0c1}
 :root[data-theme="dark"] .main-area .org-workspace-select{background:#202820;border-color:#39463a;color:var(--gs-ink)}
 :root[data-theme="dark"] .main-area .search-field input{color:var(--gs-ink)}
+
+
+/* Report storage clarity: explain where a submission will live before it is sent. */
+.report-storage-status{display:flex;align-items:center;gap:9px;margin:14px 0 4px;padding:11px 13px;border:1px solid #dce6dc;border-radius:9px;background:#f3f7f1;color:#526b58;font-size:11px;line-height:1.5;font-weight:600}
+.report-storage-status .storage-status-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#a87936}
+.report-storage-status.account-synced{background:#eef6ef;border-color:#cfe1d0;color:#356344}
+.report-storage-status.account-synced .storage-status-dot{background:#398454}
+:root[data-theme="dark"] .report-storage-status{background:#383426;border-color:#5a5038;color:#d6c69d}
+:root[data-theme="dark"] .report-storage-status.account-synced{background:#293b2d;border-color:#405b43;color:#c1d9bd}
