@@ -1286,3 +1286,64 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 :root[data-theme="dark"] .priority-component>em{color:#b1c5a7}
 :root[data-theme="dark"] .priority-breakdown>p,
 :root[data-theme="dark"] .priority-disclaimer{background:#383426;color:#cbbd98}
+
+/* Dark-theme text coverage for secondary cards, metadata and nested workspace UI. */
+:root[data-theme="dark"] .main-area .profile-card>p,
+:root[data-theme="dark"] .main-area .profile-metrics span,
+:root[data-theme="dark"] .main-area .profile-info-row,
+:root[data-theme="dark"] .main-area .my-report-copy span,
+:root[data-theme="dark"] .main-area .my-report-copy small,
+:root[data-theme="dark"] .main-area .org-stat>small,
+:root[data-theme="dark"] .main-area .org-stat>span,
+:root[data-theme="dark"] .main-area .org-incident-meta,
+:root[data-theme="dark"] .main-area .org-id,
+:root[data-theme="dark"] .main-area .queue-indicator,
+:root[data-theme="dark"] .main-area .org-notes-label,
+:root[data-theme="dark"] .main-area .detail-pair,
+:root[data-theme="dark"] .main-area .org-empty,
+:root[data-theme="dark"] .main-area .org-detail-empty,
+:root[data-theme="dark"] .main-area .org-footnote,
+:root[data-theme="dark"] .main-area .request-row small,
+:root[data-theme="dark"] .main-area .admin-request-row small,
+:root[data-theme="dark"] .main-area .org-access-request label,
+:root[data-theme="dark"] .main-area .demo-entry p,
+:root[data-theme="dark"] .main-area .mini-step small,
+:root[data-theme="dark"] .main-area .form-footnote,
+:root[data-theme="dark"] .main-area .consent-row,
+:root[data-theme="dark"] .main-area .upload-box span,
+:root[data-theme="dark"] .main-area .modal-meta,
+:root[data-theme="dark"] .main-area .org-incident>p,
+:root[data-theme="dark"] .main-area .evidence-item>small{
+  color:var(--gs-muted);
+}
+:root[data-theme="dark"] .main-area .org-detail-empty h3,
+:root[data-theme="dark"] .main-area .demo-entry h3,
+:root[data-theme="dark"] .main-area .mini-step b,
+:root[data-theme="dark"] .main-area .profile-metrics b,
+:root[data-theme="dark"] .main-area .my-report-copy b,
+:root[data-theme="dark"] .main-area .detail-pair b,
+:root[data-theme="dark"] .main-area .org-notes-label{
+  color:var(--gs-ink);
+}
+:root[data-theme="dark"] .main-area .org-incident.selected,
+:root[data-theme="dark"] .main-area .org-incident:hover,
+:root[data-theme="dark"] .main-area .request-row,
+:root[data-theme="dark"] .main-area .admin-request-row{
+  background:var(--gs-surface-raised);
+}
+:root[data-theme="dark"] .main-area .org-detail-empty>div,
+:root[data-theme="dark"] .main-area .demo-entry-icon,
+:root[data-theme="dark"] .main-area .mini-step>i{
+  background:#303b30;color:var(--gs-accent-strong);
+}
+:root[data-theme="dark"] .main-area .connected-tag{background:#303d31;color:#b9cfb6}
+:root[data-theme="dark"] .main-area .sample-tag{background:#403a2d;color:#d5c29a}
+:root[data-theme="dark"] .main-area .demo-explainer{background:#383426;color:#d2c39e}
+:root[data-theme="dark"] .main-area .priority-high{background:#44352e;color:#d9a58e}
+:root[data-theme="dark"] .main-area .priority-medium,
+:root[data-theme="dark"] .main-area .request-status{background:#403a2d;color:#d5c29a}
+:root[data-theme="dark"] .main-area .request-approved{background:#304236;color:#b2c9ad}
+:root[data-theme="dark"] .main-area .request-declined{background:#443030;color:#d8aaaa}
+:root[data-theme="dark"] .main-area .auth-message{background:#29352b;color:#c5d0c1}
+:root[data-theme="dark"] .main-area .org-workspace-select{background:#202820;border-color:#39463a;color:var(--gs-ink)}
+:root[data-theme="dark"] .main-area .search-field input{color:var(--gs-ink)}
