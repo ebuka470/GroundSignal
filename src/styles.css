@@ -543,3 +543,5 @@ input,select,textarea{color:var(--gs-ink)}
  .appbar-page{display:block;margin-left:0;padding-left:0;border:0;font-size:14px;font-weight:700;color:var(--gs-ink)}
  .sidebar .side-nav{display:flex;flex-direction:column}
 }
+
+@media(max-width:760px){.profile-switch:not(.has-org){grid-template-columns:repeat(2,minmax(0,1fr))}}
