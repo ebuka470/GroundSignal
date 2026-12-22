@@ -4,6 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import "./styles/tokens.css";
 import "./styles.css";
 import "./styles/components.css";
+import "./styles/shell.css";
 import App from "./App";
 
 if ("serviceWorker" in navigator) {
