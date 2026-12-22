@@ -1411,3 +1411,22 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 :root[data-theme="dark"] .ops-recurrence{background:#302d22;border-color:#62543b}
 :root[data-theme="dark"] .sample-tag{background:#423a2b;color:#e0c994}
 @media(max-width:640px){.ops-panel{padding:14px;margin:16px 0}.ops-heading{display:grid}.ops-fields,.ops-form,.demo-story-grid,.org-filter-row{grid-template-columns:1fr}.ops-wide{grid-column:auto}.ops-record-top{align-items:flex-start}.ops-record-count{white-space:normal}.ops-subpanel{padding:12px}.demo-story-card{padding:14px}}
+
+
+.report-category-details{display:grid;gap:12px;margin:10px 0 4px;padding:14px;border:1px solid var(--line,#dce4d9);border-radius:12px;background:var(--surface-raised,#f7f8f4)}
+.report-category-details>div:first-child{display:grid;gap:4px}
+.report-category-details b{color:var(--ink,#202a2a);font-size:13px}
+.report-category-details small{color:var(--muted,#66736a);font-size:11px;line-height:1.5}
+.report-category-details .two-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.report-category-details label{display:grid;gap:5px;color:var(--muted,#66736a);font-size:11px;font-weight:700}
+.report-category-details select{width:100%;min-width:0;padding:10px;border:1px solid var(--line,#dce4d9);border-radius:8px;background:var(--surface,#fff);color:var(--ink,#202a2a);font:inherit;font-size:12px}
+.ops-reported-record{padding:10px 0;border-top:1px solid var(--line,#dce4d9)}
+.ops-reported-record>b{font-size:12px;color:var(--ink,#202a2a)}
+.ops-reported-record dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 0}
+.ops-reported-record dl>div{display:grid;gap:3px}
+.ops-reported-record dt{color:var(--muted,#66736a);font-size:10px;text-transform:capitalize}
+.ops-reported-record dd{margin:0;color:var(--ink,#202a2a);font-size:11px;font-weight:700}
+:root[data-theme="dark"] .report-category-details{background:var(--surface-raised,#242d25);border-color:var(--line,#354137)}
+:root[data-theme="dark"] .report-category-details b,:root[data-theme="dark"] .ops-reported-record>b,:root[data-theme="dark"] .ops-reported-record dd{color:var(--ink,#dce4d9)}
+:root[data-theme="dark"] .report-category-details select{background:var(--surface,#1d241e);border-color:var(--line,#354137);color:var(--ink,#dce4d9)}
+@media(max-width:640px){.report-category-details .two-fields,.ops-reported-record dl{grid-template-columns:1fr}}
