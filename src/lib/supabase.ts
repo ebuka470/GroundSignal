@@ -25,6 +25,7 @@ export async function submitObservation(item: Observation, evidence?: File, repo
   const { error } = await supabase.from("observations").insert({
     id, reporter_id: reporterId, title: item.title, description: item.description,
     category: categoryMap[item.category], location_label: item.location,
+    report_details: item.reportDetails ?? {},
     state: item.state, status: "submitted", source: "community"
   });
   if (error) throw new Error(error.message);
