@@ -80,7 +80,7 @@ export default function App() {
           return <button key={p} className={(page===p || (p==="Profile" && page==="Organisation"))?"nav-link active":"nav-link"} onClick={()=>navigate(p)}><Icon size={19}/><span>{p==="Profile"?"You":p}</span></button>;
         })}
       </nav>
-      <div className="sidebar-bottom"><div className="network-card"><div className="network-icon"><Globe2 size={17}/></div><div><b>Multi-city platform</b><span>Drainage · Waste · Sample data</span></div><span className="live-dot"/></div><div className="sidebar-foot">From report to response.<br/>Grounded in evidence.</div></div>
+      <div className="sidebar-bottom"><div className="network-card"><div className="network-icon"><Globe2 size={17}/></div><div><b>Multi-city platform</b><span>Waste · Illegal dumping · Follow-up</span></div><span className="live-dot"/></div><div className="sidebar-foot">From report to response.<br/>Grounded in evidence.</div></div>
     </aside>
     {mobileMenu && <button className="scrim" aria-label="Close menu" onClick={()=>setMobileMenu(false)}/>}
     </main>
