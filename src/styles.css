@@ -888,3 +888,51 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}
 }
+
+
+/* Investigation workspace: make desktop a real two-pane casework surface */
+@media(min-width:1101px){
+ .org-content{grid-template-columns:minmax(330px,.78fr) minmax(0,1.22fr);gap:16px;align-items:start}
+ .org-queue{position:sticky;top:88px;max-height:calc(100vh - 108px);overflow:auto;overscroll-behavior:contain}
+ .org-detail{position:sticky;top:88px;max-height:calc(100vh - 108px);overflow:auto;overscroll-behavior:contain;padding:25px}
+ .org-detail::-webkit-scrollbar,.org-queue::-webkit-scrollbar{width:7px}
+ .org-detail::-webkit-scrollbar-thumb,.org-queue::-webkit-scrollbar-thumb{background:#d9e3d9;border:2px solid transparent;background-clip:padding-box;border-radius:20px}
+ .org-queue .panel-head{position:sticky;top:-20px;z-index:2;padding:4px 0 12px;background:#fffefa}
+ .queue-search{position:sticky;top:42px;z-index:2;background:#fffefa;padding:5px 0 9px}
+ .casefile-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:15px;margin-bottom:18px;border-bottom:1px solid var(--gs-line)}
+ .casefile-back{min-height:36px;padding:8px 11px;font-size:10px}
+ .org-detail>h3{font-size:22px;letter-spacing:-.04em;line-height:1.2;margin:11px 0}
+ .org-detail-summary{font-size:12px;max-width:72ch}
+ .casefile-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:16px 0;margin:12px 0;border-top:1px solid var(--gs-line);border-bottom:1px solid var(--gs-line)}
+ .casefile-meta span{min-width:0}
+ .casefile-meta small{display:block;font-size:8px;letter-spacing:1px;color:#89978e;margin-bottom:6px}
+ .casefile-meta b{display:block;font-size:11px;line-height:1.45;color:#344b3e}
+ .environmental-memory{background:linear-gradient(145deg,#f1f6ed,#fbfcf8);border:1px solid #e2ebdf}
+ .followup-panel{background:#fbfaf5;border:1px solid #eee9da}
+ .evidence-review,.event-history{margin-top:22px}
+ .org-notes-label textarea{min-height:110px;font-size:12px}
+ .org-actions .button{min-height:42px;font-size:10px;padding:10px 13px}
+}
+@media(min-width:761px) and (max-width:1100px){
+ .org-content{grid-template-columns:minmax(0,1fr);gap:13px}
+ .org-queue{max-height:560px;overflow:auto}
+ .org-detail{position:relative;max-height:none;overflow:visible}
+ .casefile-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;margin-bottom:15px;border-bottom:1px solid var(--gs-line)}
+ .casefile-back{min-height:38px}
+ .casefile-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .org-heading-actions{width:100%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+ .org-heading-actions .org-switcher-label{flex:1;min-width:140px}
+ .org-workspace-select{max-width:100%;width:100%}
+ .workspace-tabs{position:sticky;top:59px;z-index:8;background:var(--gs-paper);padding:5px 0 8px}
+ .workspace-tab{min-height:43px;flex:1;justify-content:center;font-size:11px}
+ .org-detail-open{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ .casefile-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ .casefile-back{min-height:39px;padding:8px 10px;font-size:10px}
+ .casefile-top .eyebrow{font-size:8px;text-align:right}
+ .casefile-meta span{min-width:0}
+ .casefile-meta b{overflow-wrap:anywhere}
+ .org-actions{position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom));z-index:4;margin:18px -14px calc(-14px - env(safe-area-inset-bottom));padding:11px 14px calc(12px + env(safe-area-inset-bottom));background:#fffefaed;backdrop-filter:blur(12px);border-top:1px solid var(--gs-line)}
+ .org-notes-label{margin-bottom:8px}
+}
