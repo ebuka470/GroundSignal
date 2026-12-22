@@ -204,3 +204,27 @@
  .admin-request-row .org-actions{width:100%;flex-wrap:wrap}
  .request-row{flex-wrap:wrap}
 }
+
+
+/* Environmental memory and evidence-gap panel */
+.environmental-memory{border:1px solid #dce9df;background:#f8fbf8;border-radius:10px;padding:13px;margin:13px 0}
+.memory-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.memory-heading .eyebrow{font-size:8px;color:#4b8662}
+.memory-count{font-size:8px;color:#778b7d}
+.environmental-memory>h4{font:700 12px Manrope;color:#304b3a;margin:7px 0 12px}
+.memory-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.memory-facts>div{background:#fff;border:1px solid #e8eee8;border-radius:7px;padding:8px;min-width:0}
+.memory-facts small,.memory-facts b{display:block}
+.memory-facts small{font-size:7px;color:#87968b;margin-bottom:5px}
+.memory-facts b{font-size:9px;color:#405d49;overflow-wrap:anywhere}
+.memory-gap-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 7px}
+.memory-gap-head>b{font:700 10px Manrope;color:#405a49}
+.memory-gap-head>span{font-size:8px;color:#997b43}
+.memory-gap{display:flex;gap:9px;padding:9px 0;border-top:1px solid #e8eee8}
+.memory-gap>span{font:700 8px Manrope;color:#9a8455;padding-top:2px}
+.memory-gap>div{min-width:0}
+.memory-gap b{display:block;font-size:9px;color:#536b58}
+.memory-gap p{font-size:8px;line-height:1.6;color:#859289;margin:3px 0 0}
+.memory-complete{font-size:8px;line-height:1.6;color:#4f805d;background:#edf6ef;border-radius:6px;padding:9px}
+.memory-method{font-size:7px;line-height:1.6;color:#9aa59d;margin:10px 0 0}
+@media(max-width:420px){.memory-facts{grid-template-columns:1fr}.memory-facts>div{display:flex;justify-content:space-between;gap:8px}.memory-facts small{margin:0}.memory-facts b{text-align:right}}
