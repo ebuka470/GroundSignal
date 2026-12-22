@@ -936,3 +936,22 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .org-actions{position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom));z-index:4;margin:18px -14px calc(-14px - env(safe-area-inset-bottom));padding:11px 14px calc(12px + env(safe-area-inset-bottom));background:#fffefaed;backdrop-filter:blur(12px);border-top:1px solid var(--gs-line)}
  .org-notes-label{margin-bottom:8px}
 }
+
+
+/* Map controls remain comfortable to use on touch screens */
+.map-canvas{isolation:isolate;min-width:0}
+.maplibregl-ctrl-top-right{top:12px;right:12px}
+.maplibregl-ctrl-group{overflow:hidden;border:1px solid #dce5dc!important;border-radius:10px!important;box-shadow:0 3px 12px #173a2a18!important}
+.maplibregl-ctrl-group button{width:36px;height:36px}
+.maplibregl-ctrl-group button+button{border-top:1px solid #e6ece5}
+.map-marker{width:25px;height:25px;border:2px solid white;border-radius:50%;display:grid;place-items:center;box-shadow:0 2px 8px #102d2740;cursor:pointer}
+.map-marker span{width:7px;height:7px;border-radius:50%;background:white}
+.map-marker-high{background:#c46a45}
+.map-marker-moderate{background:#d6a247}
+.map-marker-low{background:#39866a}
+@media(max-width:760px){
+ .maplibregl-ctrl-top-right{top:9px;right:9px}
+ .maplibregl-ctrl-group button{width:40px;height:40px}
+ .map-marker{width:29px;height:29px}
+ .map-marker span{width:8px;height:8px}
+}
