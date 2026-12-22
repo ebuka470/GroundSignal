@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Activity, CalendarClock, CheckCircle2, ClipboardCheck, Droplets, Plus, RotateCcw, Save, Trash2, Truck } from "lucide-react";
+import { CalendarClock, ClipboardCheck, Plus, RotateCcw, Save } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
 type EvidenceOption = { id: string; title: string };
