@@ -37,3 +37,20 @@
  .gs-section-heading { align-items:flex-start;flex-direction:column; }
  .gs-section-heading__action { width:100%; }
 }
+
+/* Organisation operations overview */
+.org-overview{display:grid;gap:16px;min-width:0}
+.org-overview-intro{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px}
+.org-overview-intro h3{margin:5px 0 6px;font-size:1.18rem;color:var(--gs-color-ink-900)}
+.org-overview-intro p{margin:0;color:var(--gs-color-ink-500);max-width:620px;line-height:1.55}
+.org-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;min-width:0}
+.org-overview-list{padding:18px;min-width:0}
+.org-overview-list .org-incident{width:100%;text-align:left;margin-top:10px}
+.org-overview-note{display:flex;align-items:flex-start;gap:9px;margin:0;color:var(--gs-color-ink-500);font-size:.82rem;line-height:1.5}
+.org-overview-note svg{flex:0 0 auto;margin-top:2px}
+@media(max-width:760px){
+ .org-overview-intro{align-items:stretch;flex-direction:column;padding:17px}
+ .org-overview-intro>.button{width:100%;justify-content:center}
+ .org-overview-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .org-overview-list{padding:14px}
+}
