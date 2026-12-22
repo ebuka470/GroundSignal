@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import { Activity, ArrowRight, BadgeCheck, Building2, CheckCircle2, ClipboardList, FileSearch, MapPin, RefreshCw, ShieldAlert, Inbox, Sparkles } from "lucide-react";
+import { Search, Activity, ArrowRight, BadgeCheck, Building2, CheckCircle2, ClipboardList, FileSearch, MapPin, RefreshCw, ShieldAlert, Inbox, Sparkles } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 
@@ -23,6 +23,8 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
  const [loading,setLoading]=useState(false);
  const [joining,setJoining]=useState(false);
  const [selected,setSelected]=useState<WorkItem|null>(null);
+ const [workspaceView,setWorkspaceView]=useState<"investigations"|"intake">("investigations");
+ const [queueQuery,setQueueQuery]=useState("");
  const [evidence,setEvidence]=useState<any[]>([]);
  const [events,setEvents]=useState<any[]>([]);
  const [followupRequests,setFollowupRequests]=useState<any[]>([]);
@@ -102,6 +104,7 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
   return()=>{active=false;};
  },[selected?.incident?.id,real]);
 
+ const filteredItems=useMemo(()=>items.filter(item=>[item.incident?.title,item.incident?.location_label,item.incident?.state,item.incident?.category].filter(Boolean).join(" ").toLowerCase().includes(queueQuery.toLowerCase())),[items,queueQuery]);
  const stats=useMemo(()=>({open:items.filter(x=>["open","in_progress"].includes(x.investigation_status)).length,review:items.filter(x=>x.investigation_status==="open").length,monitoring:items.filter(x=>x.investigation_status==="monitoring").length,closed:items.filter(x=>x.investigation_status==="resolved").length}),[items]);
 
  const memory=useMemo(()=>{
@@ -198,9 +201,11 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
    <div className="org-stat"><span><CheckCircle2 size={17}/>Resolved</span><b>{stats.closed}</b><small>Demo or organisation records</small></div>
   </div>}
 
-  {real&&<div className="org-content">
+  {real&&<nav className="workspace-tabs" aria-label="Organisation workspace sections"><button className={workspaceView==="investigations"?"workspace-tab active":"workspace-tab"} onClick={()=>setWorkspaceView("investigations")}><ClipboardList size={16}/> Investigations <span>{items.length}</span></button><button className={workspaceView==="intake"?"workspace-tab active":"workspace-tab"} onClick={()=>{setWorkspaceView("intake");setSelected(null);}}><Inbox size={16}/> Incident intake <span>{available.length}</span></button></nav>}
+
+  {real&&workspaceView==="investigations"&&<div className="org-content">
    <section className="panel org-queue"><div className="panel-head"><div><h3>Investigation queue</h3><p>{items.length} records · latest updates first</p></div><span className="queue-indicator"><i/>{loading?"Refreshing":"Connected"}</span></div>
-    {items.length===0?<div className="org-empty">No investigations have been opened by this organisation yet.</div>:items.map(item=><button key={item.id} className={"org-incident "+(selected?.id===item.id?"selected":"")} onClick={()=>{setSelected(item);setNotes(item.internal_notes||"");}}>
+    {items.length===0?<div className="org-empty">No investigations have been opened by this organisation yet.</div>:filteredItems.map(item=><button key={item.id} className={"org-incident "+(selected?.id===item.id?"selected":"")} onClick={()=>{setSelected(item);setNotes(item.internal_notes||"");}}>
      <div className="org-incident-top"><span className="org-id">{item.is_demo?"SIMULATED · ":""}{item.incident?.id?.slice(0,8)||"INCIDENT"}</span><span className={"org-priority "+((item.incident?.priority_score||0)>=75?"priority-high":"priority-medium")}>{item.incident?.priority_score??"—"} priority</span></div>
      <b>{item.incident?.title||"Incident record"}</b><p>{item.incident?.summary||"No incident summary provided."}</p>
      <div className="org-incident-meta"><span><MapPin size={13}/>{item.incident?.location_label||"Location pending"}, {item.incident?.state||"Nigeria"}</span><span>{labels[item.incident?.category||""]||item.incident?.category}</span><em className={"investigation-state state-"+item.investigation_status}>{item.investigation_status.replaceAll("_"," ")}</em></div>
@@ -235,7 +240,7 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
    </aside>
   </div>}
 
-  {real&&<section className="panel org-available"><div className="panel-head"><div><h3><Inbox size={16}/> Incident intake</h3><p>{available.length} public or review-pending incidents not yet assigned to this organisation.</p></div><span className="queue-indicator">New work</span></div>
+  {real&&workspaceView==="intake"&&<section className="panel org-available"><div className="panel-head"><div><h3><Inbox size={16}/> Incident intake</h3><p>{available.length} public or review-pending incidents not yet assigned to this organisation.</p></div><span className="queue-indicator">New work</span></div>
    {available.length===0?<div className="org-empty">No unassigned incident candidates are available right now.</div>:<div className="available-grid">{available.map(incident=><article className="available-card" key={incident.id}><div className="org-incident-top"><span className="org-id">{incident.is_demo?"SIMULATED DATA":"COMMUNITY INCIDENT"}</span><span className={"org-priority "+(incident.publication_status==="pending_review"?"priority-medium":"priority-high")}>{incident.publication_status.replaceAll("_"," ")}</span></div><b>{incident.title}</b><p>{incident.summary}</p><div className="org-incident-meta"><span><MapPin size={13}/>{incident.location_label||"Location pending"}, {incident.state||"Nigeria"}</span><span>{labels[incident.category]||incident.category}</span></div>{canEdit&&<button className="button button-outline" onClick={()=>void claimIncident(incident)}>Open investigation <ArrowRight size={14}/></button>}</article>)}</div>}
   </section>}
 
