@@ -38,7 +38,7 @@ export default function App() {
     if(user) setRegisteredReports(current=>[{...saved},...current]);
     localStorage.setItem("gs-reports", JSON.stringify(next));
     setSaveNotice(result.warning || (followupCode ? "Follow-up observation saved and attached to the existing incident." : isDemoMode ? "Report saved on this device in demo mode." : "Report submitted to GroundSignal and awaiting review."));
-    navigate("My reports");
+    navigate("Profile");
   };
 
   return <div className="app-shell">
