@@ -228,3 +228,29 @@
 .memory-complete{font-size:8px;line-height:1.6;color:#4f805d;background:#edf6ef;border-radius:6px;padding:9px}
 .memory-method{font-size:7px;line-height:1.6;color:#9aa59d;margin:10px 0 0}
 @media(max-width:420px){.memory-facts{grid-template-columns:1fr}.memory-facts>div{display:flex;justify-content:space-between;gap:8px}.memory-facts small{margin:0}.memory-facts b{text-align:right}}
+
+
+/* Persistent follow-up observation workflow */
+.followup-panel{border:1px solid #dbe8e0;background:#fbfdfb;border-radius:10px;padding:14px;margin:14px 0}
+.followup-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.followup-panel-head .eyebrow{font-size:8px;color:#4b8662}
+.followup-panel h4{font:700 12px Manrope;color:#304b3a;margin:5px 0 0}
+.followup-total{font-size:8px;color:#997b43;white-space:nowrap}
+.followup-panel>p{font-size:9px;line-height:1.6;color:#7c8c80;margin:9px 0}
+.followup-prompt-label{display:block;font-size:9px;font-weight:700;color:#536b58;margin:10px 0}
+.followup-prompt-label textarea{display:block;width:100%;margin-top:6px;border:1px solid #dce7df;border-radius:7px;padding:9px;background:white;color:#3e5144;font:400 10px inherit;resize:vertical}
+.followup-create{margin:3px 0 10px}
+.followup-request-list{display:grid;gap:8px}
+.followup-request{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid #e8eee8}
+.followup-request>div:first-child{min-width:0}
+.followup-request b{display:block;font-size:9px;color:#4d6553}
+.followup-request p{font-size:8px;line-height:1.5;color:#829087;margin:4px 0}
+.followup-request small{font-size:7px;color:#9aa59d}
+.followup-code{display:grid;gap:5px;justify-items:end;max-width:46%}
+.followup-code code{font-size:8px;color:#46664f;overflow-wrap:anywhere;text-align:right}
+.followup-code .text-button{font-size:8px}
+.followup-help{display:block;font-size:7px;line-height:1.6;color:#9aa59d;margin-top:10px}
+.followup-code-field{display:grid;gap:5px;font-size:10px;font-weight:700;color:#536b58;margin:12px 0}
+.followup-code-field span{font-size:8px;font-weight:400;line-height:1.5;color:#8a978d}
+.followup-code-field input{width:100%;border:1px solid #dce7df;border-radius:7px;padding:10px;background:#fff;color:#3e5144;font:400 11px inherit}
+@media(max-width:520px){.followup-request{flex-direction:column}.followup-code{max-width:100%;justify-items:start}.followup-code code{text-align:left}}
