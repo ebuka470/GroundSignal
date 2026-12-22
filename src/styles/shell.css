@@ -1,0 +1,66 @@
+/* Application shell token bridge. Screen-specific migration follows in later UX phases. */
+.app-shell { background:var(--gs-color-canvas);color:var(--gs-color-ink-900); }
+.main-area { min-width:0;background:var(--gs-color-canvas); }
+.topbar { background:var(--gs-color-surface);border-color:var(--gs-color-border); }
+.footer { border-color:var(--gs-color-border);color:var(--gs-color-ink-400); }
+.sidebar { background:var(--gs-color-forest-900); }
+.nav-link { min-width:0; }
+.nav-link:focus-visible,.icon-btn:focus-visible,.avatar-button:focus-visible { outline:2px solid var(--gs-color-mint-500);outline-offset:2px; }
+.page-wrap { min-width:0; }
+@media(max-width:760px) {
+  .page-wrap { width:100%; }
+  .topbar { min-width:0; }
+  .appbar-page { min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+}
+:root[data-theme="dark"] .topbar,
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .stat-card,
+:root[data-theme="dark"] .observation-card,
+:root[data-theme="dark"] .form-panel,
+:root[data-theme="dark"] .profile-card,
+:root[data-theme="dark"] .incident-modal {
+  background:var(--gs-color-surface);
+  border-color:var(--gs-color-border);
+  color:var(--gs-color-ink-900);
+}
+:root[data-theme="dark"] .topbar,
+:root[data-theme="dark"] .footer { border-color:var(--gs-color-border); }
+
+/* Deliberate application navigation shell */
+.mobile-menu-trigger { display:none;align-items:center;justify-content:center;width:40px;height:40px;flex:0 0 40px;border:1px solid var(--gs-color-border);border-radius:var(--gs-radius-md);background:var(--gs-color-surface);color:var(--gs-color-ink-700); }
+.appbar-brand { display:flex;align-items:center;gap:9px;min-width:0;color:var(--gs-color-ink-900);font-weight:800; }
+.appbar-mark { width:32px;height:32px;display:grid;place-items:center;overflow:hidden;border-radius:9px;background:var(--gs-color-forest-800); }
+.appbar-brand>b { white-space:nowrap;font-family:var(--gs-font-display);font-size:14px; }
+.appbar-page { margin-left:auto;margin-right:24px;color:var(--gs-color-ink-500);font-size:var(--gs-text-sm); }
+.top-actions { flex:0 0 auto; }
+.avatar-button { border:0; }
+.mobile-bottom-nav { display:none; }
+.sidebar { border-right:1px solid rgb(255 255 255 / .07); }
+.side-nav { gap:6px; }
+.nav-link { min-height:44px; }
+.nav-link:focus-visible,.close-menu:focus-visible { outline:2px solid var(--gs-color-mint-500);outline-offset:2px; }
+:root[data-theme="dark"] .appbar-brand { color:var(--gs-color-ink-900); }
+:root[data-theme="dark"] .mobile-menu-trigger { background:var(--gs-color-surface);border-color:var(--gs-color-border);color:var(--gs-color-ink-700); }
+@media(max-width:760px) {
+ .mobile-menu-trigger { display:inline-flex; }
+ .topbar { justify-content:flex-start; }
+ .appbar-brand { gap:7px; }
+ .appbar-brand>b { font-size:13px; }
+ .appbar-mark { width:29px;height:29px; }
+ .appbar-page { display:none; }
+ .top-actions { margin-left:auto; }
+ .main-area { padding-bottom:calc(66px + env(safe-area-inset-bottom)); }
+ .page-wrap { padding:18px 14px 30px; }
+ .footer { padding-bottom:12px; }
+ .mobile-bottom-nav { position:fixed;z-index:18;inset:auto 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-top:1px solid var(--gs-color-border);background:var(--gs-color-surface);box-shadow:0 -5px 20px rgb(16 47 37 / .08); }
+ .mobile-nav-link { display:grid;justify-items:center;align-content:center;gap:3px;min-width:0;min-height:48px;padding:5px 2px;border:0;border-radius:9px;background:transparent;color:var(--gs-color-ink-500);font-size:10px;font-weight:700; }
+ .mobile-nav-link.active { background:var(--gs-color-surface-muted);color:var(--gs-color-forest-800); }
+ .mobile-nav-link[aria-current="page"] { color:var(--gs-color-forest-800); }
+ .sidebar { width:min(290px,84vw);padding:22px 16px calc(20px + env(safe-area-inset-bottom));box-shadow:12px 0 34px rgb(0 0 0 / .18); }
+ .scrim { position:fixed;inset:0 0 0 0;z-index:19; }
+ .sidebar-open { z-index:20; }
+ .close-menu { display:grid; }
+}
+@media(min-width:761px) {
+ .mobile-bottom-nav { display:none; }
+}
