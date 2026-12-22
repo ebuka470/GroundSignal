@@ -15,4 +15,5 @@ export interface Observation {
   lat?: number;
   lng?: number;
   source: "Pilot example" | "Community report" | "Simulated dataset";
+  reportDetails?: Record<string, string>;
 }
