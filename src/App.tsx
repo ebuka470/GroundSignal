@@ -9,10 +9,26 @@ import { isDemoMode, submitObservation, supabase } from "./lib/supabase";
 import type { Category, Observation } from "./types";
 
 type Page = "Home" | "Explore" | "Report" | "Profile" | "Organisation";
+type ThemePreference = "system" | "light" | "dark";
 const categories: Category[] = ["Flooding","Blocked drainage","Waste dumping","Erosion","Water pollution","Damaged infrastructure"];
 
 export default function App() {
   const [page, setPage] = useState<Page>("Home");
+  const [themePreference, setThemePreference] = useState<ThemePreference>(() => {
+    try { const saved = localStorage.getItem("gs-theme"); return saved === "light" || saved === "dark" ? saved : "system"; } catch { return "system"; }
+  });
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const applyTheme = () => {
+      const resolved = themePreference === "system" ? (media.matches ? "dark" : "light") : themePreference;
+      document.documentElement.dataset.theme = resolved;
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", resolved === "dark" ? "#101b18" : "#123b35");
+    };
+    applyTheme();
+    if (themePreference === "system") media.addEventListener("change", applyTheme);
+    try { localStorage.setItem("gs-theme", themePreference); } catch { /* Storage may be unavailable in private contexts. */ }
+    return () => media.removeEventListener("change", applyTheme);
+  }, [themePreference]);
   const [user,setUser] = useState<User|null>(null);
   const [registeredReports,setRegisteredReports] = useState<Observation[]>([]);
   const [networkObservations,setNetworkObservations] = useState<Observation[]>([]);
@@ -51,7 +67,7 @@ export default function App() {
         {page==="Report" && <ReportPage onSave={saveReport} isAuthenticated={Boolean(user)}/>}
         
         {page==="Organisation" && (user ? <OrganizationWorkspace user={user}/> : <AuthPanel user={user} onSignOut={()=>{void supabase?.auth.signOut();}}/>)}
-        {page==="Profile" && <ProfileHub user={user} reports={user?registeredReports:reports} onNavigate={navigate} onSignOut={()=>{void supabase?.auth.signOut();}}/>}
+        {page==="Profile" && <ProfileHub user={user} reports={user?registeredReports:reports} onNavigate={navigate} onSignOut={()=>{void supabase?.auth.signOut();}} themePreference={themePreference} onThemeChange={setThemePreference}/>}
       </div>
       <footer className="footer"><span>© 2026 GroundSignal</span><span>Community-powered environmental intelligence · Nigeria</span><span>Evidence first. Always.</span></footer>
     <aside className={mobileMenu ? "sidebar sidebar-open" : "sidebar"}>
@@ -108,9 +124,9 @@ function ProfileHub({user,reports,onNavigate,onSignOut}:{user:User|null;reports:
  const [section,setSection]=useState<"reports"|"account"|"organisation">("reports");
  return <div className="profile-hub">
   <div className="profile-intro"><div className="eyebrow">YOUR GROUNDSIGNAL</div><h1>Your space</h1><p>Manage your contributions and access the tools connected to your account.</p></div>
-  <div className={user?"profile-switch has-org":"profile-switch"} role="tablist" aria-label="Your space sections"><button role="tab" aria-selected={section==="reports"} className={section==="reports"?"active":""} onClick={()=>setSection("reports")}><FileText size={16}/> My reports</button><button role="tab" aria-selected={section==="account"} className={section==="account"?"active":""} onClick={()=>setSection("account")}><ShieldCheck size={16}/> Account</button>{user&&<button role="tab" aria-selected={section==="organisation"} className={section==="organisation"?"active":""} onClick={()=>setSection("organisation")}><Building2 size={16}/> Organisation</button>}</div>
+  <div className={user?"profile-switch has-org":"profile-switch"} role="tablist" aria-label="Your space sections"><button role="tab" aria-selected={section==="reports"} className={section==="reports"?"active":""} onClick={()=>setSection("reports")}><FileText size={16}/> My reports</button><button role="tab" aria-selected={section==="account"} className={section==="account"?"active":""} onClick={()=>setSection("account")}><ShieldCheck size={16}/> Account</button><button role="tab" aria-selected={section==="settings"} className={section==="settings"?"active":""} onClick={()=>setSection("settings")}><SlidersHorizontal size={16}/> Settings</button>{user&&<button role="tab" aria-selected={section==="organisation"} className={section==="organisation"?"active":""} onClick={()=>setSection("organisation")}><Building2 size={16}/> Organisation</button>}</div>
   {section==="reports"&&<MyReports reports={reports} onNavigate={onNavigate}/>}
-  {section==="account"&&<AuthPanel user={user} onSignOut={onSignOut}/>}
+  {section==="account"&&<AuthPanel user={user} onSignOut={onSignOut}/> }\n  {section==="settings"&&<section className="panel settings-panel"><div className="eyebrow">PREFERENCES</div><h2>Appearance</h2><p>Choose how GroundSignal looks. System follows your device setting and updates automatically when it changes.</p><div className="theme-options" role="group" aria-label="Appearance preference"><button type="button" className={themePreference==="system"?"selected":""} aria-pressed={themePreference==="system"} onClick={()=>onThemeChange("system")}><span className="theme-preview theme-preview-system"><i/></span><b>System</b><small>Match device</small></button><button type="button" className={themePreference==="light"?"selected":""} aria-pressed={themePreference==="light"} onClick={()=>onThemeChange("light")}><span className="theme-preview theme-preview-light"/><b>Light</b><small>Always light</small></button><button type="button" className={themePreference==="dark"?"selected":""} aria-pressed={themePreference==="dark"} onClick={()=>onThemeChange("dark")}><span className="theme-preview theme-preview-dark"/><b>Dark</b><small>Always dark</small></button></div><div className="settings-note">Your choice is saved on this device. System mode follows Android, iOS, Windows or macOS appearance settings.</div></section>}
   {section==="organisation"&&user&&<div className="panel organisation-entry"><div className="eyebrow">FOR INVESTIGATION TEAMS</div><h2>Organisation workspace</h2><p>Review incidents, inspect environmental evidence, manage follow-up requests and coordinate responses.</p><button className="button button-primary" onClick={()=>onNavigate("Organisation")}>Open workspace <ArrowRight size={16}/></button></div>}
  </div>;
 }
