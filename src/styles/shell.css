@@ -1,0 +1,27 @@
+/* Application shell token bridge. Screen-specific migration follows in later UX phases. */
+.app-shell { background:var(--gs-color-canvas);color:var(--gs-color-ink-900); }
+.main-area { min-width:0;background:var(--gs-color-canvas); }
+.topbar { background:var(--gs-color-surface);border-color:var(--gs-color-border); }
+.footer { border-color:var(--gs-color-border);color:var(--gs-color-ink-400); }
+.sidebar { background:var(--gs-color-forest-900); }
+.nav-link { min-width:0; }
+.nav-link:focus-visible,.icon-btn:focus-visible,.avatar-button:focus-visible { outline:2px solid var(--gs-color-mint-500);outline-offset:2px; }
+.page-wrap { min-width:0; }
+@media(max-width:760px) {
+  .page-wrap { width:100%; }
+  .topbar { min-width:0; }
+  .appbar-page { min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+}
+:root[data-theme="dark"] .topbar,
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .stat-card,
+:root[data-theme="dark"] .observation-card,
+:root[data-theme="dark"] .form-panel,
+:root[data-theme="dark"] .profile-card,
+:root[data-theme="dark"] .incident-modal {
+  background:var(--gs-color-surface);
+  border-color:var(--gs-color-border);
+  color:var(--gs-color-ink-900);
+}
+:root[data-theme="dark"] .topbar,
+:root[data-theme="dark"] .footer { border-color:var(--gs-color-border); }
