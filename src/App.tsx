@@ -14,6 +14,7 @@ const categories: Category[] = ["Blocked drainage","Waste dumping","Flooding","E
 
 export default function App() {
   const [page, setPage] = useState<Page>("Home");
+  const [reportCategory,setReportCategory] = useState<Category>("Blocked drainage");
   const [themePreference, setThemePreference] = useState<ThemePreference>(() => {
     try { const saved = localStorage.getItem("gs-theme"); return saved === "light" || saved === "dark" ? saved : "system"; } catch { return "system"; }
   });
@@ -45,7 +46,7 @@ export default function App() {
   const [saveNotice, setSaveNotice] = useState("");
   const all = useMemo(() => [...reports, ...(networkObservations.length?networkObservations:pilotObservations)], [reports,networkObservations]);
   const visible = all.filter(x => (filter === "All issues" || x.category === filter) && (x.title+x.location+x.category).toLowerCase().includes(query.toLowerCase()));
-  const navigate = (p: Page) => { setPage(p); setMobileMenu(false); setSelected(null); window.scrollTo({top:0,behavior:"smooth"}); };
+  const navigate = (p: Page, category?: Category) => { if(category) setReportCategory(category); setPage(p); setMobileMenu(false); setSelected(null); window.scrollTo({top:0,behavior:"smooth"}); };
   const saveReport = async (item: Observation, evidence?: File, followupCode?: string) => {
     const result = await submitObservation(item, evidence, user?.id ?? null, followupCode);
     const saved = { ...item, id: result.id, image: undefined, lat: undefined, lng: undefined };
@@ -59,12 +60,12 @@ export default function App() {
 
   return <div className="app-shell">
     <main className="main-area">
-      <header className="topbar"><div className="appbar-brand"><span className="appbar-mark"><Activity size={17}/></span><b>GroundSignal</b></div><div className="appbar-page">{page==="Organisation"?"Workspace":page}</div><div className="top-actions"><span className="demo-pill"><i/> {isDemoMode?"DEMO":user?"ACCOUNT":"GUEST"}</span><button className="avatar avatar-button" aria-label="Open profile" onClick={()=>navigate("Profile")}>{(user?.user_metadata?.display_name||user?.email||"G").slice(0,1).toUpperCase()}</button></div></header>
+      <header className="topbar"><div className="appbar-brand"><span className="appbar-mark"><Activity size={17}/></span><b>GroundSignal</b></div><div className="appbar-page">{page==="Organisation"?"Response workspace":page}</div><div className="top-actions"><span className="demo-pill"><i/> {isDemoMode?"DEMO":user?"ACCOUNT":"GUEST"}</span><button className="avatar avatar-button" aria-label="Open profile" onClick={()=>navigate("Profile")}>{(user?.user_metadata?.display_name||user?.email||"G").slice(0,1).toUpperCase()}</button></div></header>
       {saveNotice && <div className="save-notice" role="status">{saveNotice}</div>}
       <div className="page-wrap">
         {page==="Home" && <HomePage observations={all} onNavigate={navigate} onSelect={setSelected}/>}
         {page==="Explore" && <ExplorePage observations={visible} filter={filter} setFilter={setFilter} query={query} setQuery={setQuery} onSelect={setSelected}/>}
-        {page==="Report" && <ReportPage onSave={saveReport} isAuthenticated={Boolean(user)}/>}
+        {page==="Report" && <ReportPage onSave={saveReport} isAuthenticated={Boolean(user)} initialCategory={reportCategory}/>}
         
         {page==="Organisation" && (user ? <OrganizationWorkspace user={user}/> : <AuthPanel user={user} onSignOut={()=>{void supabase?.auth.signOut();}}/>)}
         {page==="Profile" && <ProfileHub user={user} reports={user?registeredReports:reports} onNavigate={navigate} onSignOut={()=>{void supabase?.auth.signOut();}} themePreference={themePreference} onThemeChange={setThemePreference}/>}
@@ -89,7 +90,7 @@ export default function App() {
 
 function Heading({eyebrow,title,description,action}:{eyebrow:string;title:string;description:string;action?:React.ReactNode}) { return <div className="page-heading"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1><p>{description}</p></div>{action}</div>; }
 
-function HomePage({observations,onNavigate,onSelect}:{observations:Observation[];onNavigate:(p:Page)=>void;onSelect:(o:Observation)=>void}) {
+function HomePage({observations,onNavigate,onSelect}:{observations:Observation[];onNavigate:(p:Page,category?:Category)=>void;onSelect:(o:Observation)=>void}) {
  const recent=observations.slice(0,3);
  return <>
   <section className="home-hero gs-operations-hero">
@@ -101,8 +102,8 @@ function HomePage({observations,onNavigate,onSelect}:{observations:Observation[]
     <div className="gs-hero-trust"><span><ShieldCheck size={14}/> Evidence-led review</span><span><MapPin size={14}/> Multi-city by design</span></div>
    </div>
    <div className="gs-hero-workflows">
-    <button className="gs-workflow-tile" onClick={()=>onNavigate("Report")}><span className="gs-workflow-icon"><Activity size={21}/></span><span><b>Blocked drainage</b><small>Report obstruction, restricted flow and standing water.</small></span><ArrowRight size={17}/></button>
-    <button className="gs-workflow-tile" onClick={()=>onNavigate("Report")}><span className="gs-workflow-icon waste"><MapPin size={21}/></span><span><b>Illegal dumping & waste</b><small>Flag waste accumulation, site context and repeat dumping.</small></span><ArrowRight size={17}/></button>
+    <button className="gs-workflow-tile" onClick={()=>onNavigate("Report","Blocked drainage")}><span className="gs-workflow-icon"><Activity size={21}/></span><span><b>Blocked drainage</b><small>Report obstruction, restricted flow and standing water.</small></span><ArrowRight size={17}/></button>
+    <button className="gs-workflow-tile" onClick={()=>onNavigate("Report","Waste dumping")}><span className="gs-workflow-icon waste"><MapPin size={21}/></span><span><b>Illegal dumping & waste</b><small>Flag waste accumulation, site context and repeat dumping.</small></span><ArrowRight size={17}/></button>
     <div className="gs-response-strip"><span className="gs-response-kicker">THE RESPONSE LOOP</span><div><b>Report</b><i/><b>Review</b><i/><b>Assign</b><i/><b>Act</b><i/><b>Follow up</b></div></div>
    </div>
   </section>
@@ -121,10 +122,10 @@ function Stat({icon,label,value,note}:{icon:React.ReactNode;label:string;value:s
 function ExplorePage({observations,filter,setFilter,query,setQuery,onSelect}:{observations:Observation[];filter:string;setFilter:(s:string)=>void;query:string;setQuery:(s:string)=>void;onSelect:(o:Observation)=>void}) {
   return <><Heading eyebrow="DISCOVER" title="Explore reports & cases" description="Browse community observations and clearly labelled sample cases across Nigerian cities." action={<button className="button button-primary" onClick={()=>setFilter("All issues")}><SlidersHorizontal size={16}/> Reset filters</button>}/><div className="explore-tools"><div className="search-field"><Search size={17}/><input placeholder="Search locations or issues..." value={query} onChange={e=>setQuery(e.target.value)}/></div><select value={filter} onChange={e=>setFilter(e.target.value)}><option>All issues</option>{categories.map(c=><option key={c}>{c}</option>)}</select></div><div className="panel explore-map-panel"><div className="panel-head"><div><h3>Nigeria · incident map</h3><p>{observations.length} observations in the current view</p></div><span className="map-note"><i/> Simulated national dataset</span></div><MapView observations={observations} onSelect={onSelect}/><div className="map-legend"><span><i className="dot dot-high"/>High</span><span><i className="dot dot-medium"/>Moderate</span><span><i className="dot dot-low"/>Low</span><small>Map tiles © OpenStreetMap contributors</small></div></div><div className="section-head compact-head"><div><h2>Incident and observation records</h2><p>Select an entry to inspect its details.</p></div></div><div className="observation-grid">{observations.map(o=><button className="observation-card" key={o.id} onClick={()=>onSelect(o)}><div className="observation-card-top"><span className="tag">{o.category}</span><span className={"status status-"+o.status.toLowerCase().replaceAll(" ","-")}>{o.status}</span></div><h3>{o.title}</h3><p>{o.description}</p><div className="observation-foot"><span><MapPin size={14}/>{o.location}, {o.state}</span><span>{o.reports} reports</span></div></button>)}</div></>;
 }
-function ReportPage({onSave,isAuthenticated}:{onSave:(o:Observation,evidence?:File,followupCode?:string)=>Promise<void>;isAuthenticated:boolean}) {
+function ReportPage({onSave,isAuthenticated,initialCategory}:{onSave:(o:Observation,evidence?:File,followupCode?:string)=>Promise<void>;isAuthenticated:boolean;initialCategory:Category}) {
   const [followupCode,setFollowupCode]=useState("");
   const [reportDetails,setReportDetails]=useState<Record<string,string>>({});
-  const [title,setTitle]=useState(""); const [description,setDescription]=useState(""); const [category,setCategory]=useState<Category>("Blocked drainage"); const [location,setLocation]=useState(""); const [state,setState]=useState("Delta"); const [image,setImage]=useState<string|undefined>(); const [fileName,setFileName]=useState(""); const [evidenceFile,setEvidenceFile]=useState<File|undefined>(); const [consent,setConsent]=useState(false); const [submitting,setSubmitting]=useState(false); const [formError,setFormError]=useState("");
+  const [title,setTitle]=useState(""); const [description,setDescription]=useState(""); const [category,setCategory]=useState<Category>(initialCategory); const [location,setLocation]=useState(""); const [state,setState]=useState("Delta"); const [image,setImage]=useState<string|undefined>(); const [fileName,setFileName]=useState(""); const [evidenceFile,setEvidenceFile]=useState<File|undefined>(); const [consent,setConsent]=useState(false); const [submitting,setSubmitting]=useState(false); const [formError,setFormError]=useState("");
   const submit=async (e:React.FormEvent)=>{
     e.preventDefault();
     if(!title.trim()||!description.trim()||!location.trim()||!consent||submitting)return;
