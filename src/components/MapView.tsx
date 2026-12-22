@@ -20,7 +20,16 @@ export default function MapView({ observations, compact = false, onSelect }: Pro
       center: [8.6, 9.0], zoom: 4.6
     });
     map.current.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
-    return () => { map.current?.remove(); map.current = null; };
+    // Map containers change size across the mobile/desktop breakpoints and when
+    // panels open. Keep the WebGL canvas in sync with its actual layout box.
+    const resizeObserver = new ResizeObserver(() => map.current?.resize());
+    resizeObserver.observe(container.current);
+    map.current.once("load", () => map.current?.resize());
+    return () => {
+      resizeObserver.disconnect();
+      map.current?.remove();
+      map.current = null;
+    };
   }, []);
 
   useEffect(() => {
