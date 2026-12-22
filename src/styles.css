@@ -955,3 +955,97 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .map-marker{width:29px;height:29px}
  .map-marker span{width:8px;height:8px}
 }
+
+
+/* Mobile breathing room pass: use the full viewport and remove narrow nested columns */
+@media(max-width:760px){
+  html,body,#root,.app-shell,.main-area{width:100%;max-width:100%;min-width:0}
+  .main-area{overflow-x:clip}
+  .page-wrap{width:100%;max-width:none;margin:0;padding:22px 20px 34px}
+  .page-heading{width:100%;margin-bottom:22px}
+  .page-heading h1{font-size:31px;letter-spacing:-.045em}
+  .page-heading p{font-size:14px;line-height:1.65;max-width:48ch}
+  .panel,.stat-card,.observation-card,.org-queue,.org-detail,.form-panel{min-width:0}
+  .panel{padding:18px}
+  .section-head{margin:28px 0 15px}
+  .section-head h2{font-size:20px}
+  .section-head p{font-size:12px}
+  .home-hero{padding:29px 24px 15px;min-height:0}
+  .home-hero h1{font-size:clamp(36px,10vw,46px);max-width:13ch}
+  .home-hero p{font-size:14px;line-height:1.75;max-width:42ch}
+  .home-hero-visual{height:190px}
+  .home-principle{padding:29px 3px 23px}
+  .home-principle h2{font-size:27px}
+  .home-principle>p{font-size:14px;line-height:1.75}
+  .memory-steps{grid-template-columns:1fr;gap:11px}
+  .memory-steps article{min-height:0;padding:18px;display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:13px;align-items:start}
+  .memory-steps .step-icon{grid-row:1 / span 2;width:40px;height:40px;margin:0}
+  .memory-steps h3{font-size:15px;margin:1px 0 5px}
+  .memory-steps p{font-size:12px;line-height:1.65;margin:0}
+  .stat-grid{gap:11px}
+  .stat-card{padding:16px}
+  .stat-top{font-size:11px}
+  .stat-card>b{font-size:27px}
+  .stat-card small{font-size:10px}
+  .home-bottom-grid{gap:14px}
+  .home-map-card .map-compact{height:250px}
+  .recent-item{gap:12px;padding:15px 0}
+  .recent-icon{width:36px;height:36px}
+  .recent-copy>b{font-size:12px}
+  .recent-copy>small{font-size:10px;line-height:1.5}
+  .recent-tags i{font-size:9px}
+  .explore-tools{gap:10px}
+  .explore-map-panel{padding:15px}
+  .explore-map-panel .map-canvas{height:clamp(350px,62vh,520px);min-height:350px}
+  .map-legend{font-size:10px;gap:11px}
+  .observation-grid{grid-template-columns:1fr;gap:12px}
+  .observation-card{padding:18px}
+  .observation-card h3{font-size:15px}
+  .observation-card p{font-size:12px;line-height:1.7}
+  .report-layout{gap:14px}
+  .form-panel{padding:21px}
+  .form-section-title b{font-size:14px}
+  .form-section-title small{font-size:11px}
+  .form-panel label{font-size:13px}
+  .form-panel input,.form-panel select,.form-panel textarea{font-size:16px}
+  .report-aside{gap:11px}
+  .aside-card{padding:20px}
+  .aside-card p,.aside-card li{font-size:12px;line-height:1.7}
+  .profile-hub{gap:16px}
+  .profile-intro h1{font-size:30px}
+  .profile-intro p{font-size:13px;line-height:1.7}
+  .profile-switch button{font-size:11px}
+  .my-report{padding:16px;gap:12px}
+  .my-report-copy b{font-size:12px}
+  .my-report-copy span,.my-report-copy small{font-size:10px}
+  .org-workspace{gap:14px}
+  .org-stats{gap:10px}
+  .org-queue{padding:17px}
+  .org-detail{padding:18px}
+  .workspace-tabs{padding:8px 0 11px}
+  .workspace-tab{min-height:46px;font-size:12px}
+  .org-detail-open{padding-left:19px;padding-right:19px}
+  .casefile-top{margin-left:-19px;margin-right:-19px;padding-left:19px;padding-right:19px}
+  .casefile-top .eyebrow{font-size:9px}
+  .casefile-meta{gap:14px;padding:15px 0}
+  .casefile-meta small{font-size:9px}
+  .casefile-meta b{font-size:12px;line-height:1.5}
+  .environmental-memory,.followup-panel{padding:18px}
+  .memory-facts{gap:13px}
+  .memory-facts small{font-size:10px}
+  .memory-facts b{font-size:12px}
+  .memory-gap b{font-size:12px}
+  .memory-gap p,.memory-method,.followup-panel>p,.followup-help{font-size:11px;line-height:1.65}
+  .evidence-item{padding:15px}
+  .org-actions{margin-left:-18px;margin-right:-18px;padding-left:18px;padding-right:18px}
+  .org-actions .button{font-size:11px}
+  .save-notice{margin-left:20px;margin-right:20px}
+}
+@media(max-width:390px){
+  .page-wrap{padding-left:16px;padding-right:16px}
+  .home-hero{padding-left:20px;padding-right:20px}
+  .memory-steps article{grid-template-columns:38px minmax(0,1fr);padding:15px}
+  .memory-steps .step-icon{width:36px;height:36px}
+  .org-detail-open{padding-left:16px;padding-right:16px}
+  .casefile-top{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
+}
