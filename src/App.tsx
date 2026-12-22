@@ -60,7 +60,7 @@ export default function App() {
 
   return <div className="app-shell">
     <main className="main-area">
-      <header className="topbar"><div className="appbar-brand"><span className="appbar-mark"><Activity size={17}/></span><b>GroundSignal</b></div><div className="appbar-page">{page==="Organisation"?"Response workspace":page}</div><div className="top-actions"><span className="demo-pill"><i/> {isDemoMode?"DEMO":user?"ACCOUNT":"GUEST"}</span><button className="avatar avatar-button" aria-label="Open profile" onClick={()=>navigate("Profile")}>{(user?.user_metadata?.display_name||user?.email||"G").slice(0,1).toUpperCase()}</button></div></header>
+      <header className="topbar"><div className="appbar-brand"><span className="appbar-mark"><img src="/logo.png" alt=""/></span><b>GroundSignal</b></div><div className="appbar-page">{page==="Organisation"?"Response workspace":page}</div><div className="top-actions"><span className="demo-pill"><i/> {isDemoMode?"DEMO":user?"ACCOUNT":"GUEST"}</span><button className="avatar avatar-button" aria-label="Open profile" onClick={()=>navigate("Profile")}>{(user?.user_metadata?.display_name||user?.email||"G").slice(0,1).toUpperCase()}</button></div></header>
       {saveNotice && <div className="save-notice" role="status">{saveNotice}</div>}
       <div className="page-wrap">
         {page==="Home" && <HomePage observations={all} onNavigate={navigate} onSelect={setSelected}/>}
@@ -72,7 +72,7 @@ export default function App() {
       </div>
       <footer className="footer"><span>© 2026 GroundSignal</span><span>Community reports · Environmental response · Nigeria</span><span>Evidence first. Always.</span></footer>
     <aside className={mobileMenu ? "sidebar sidebar-open" : "sidebar"}>
-      <div className="brand"><div className="brand-mark"><Activity size={20}/></div><div><b>GroundSignal</b><small>COMMUNITY RESPONSE</small></div><button className="icon-btn close-menu" onClick={()=>setMobileMenu(false)}><X size={18}/></button></div>
+      <div className="brand"><div className="brand-mark"><img src="/logo.png" alt=""/></div><div><b>GroundSignal</b><small>COMMUNITY RESPONSE</small></div><button className="icon-btn close-menu" onClick={()=>setMobileMenu(false)}><X size={18}/></button></div>
       <div className="workspace-label">COMMUNITY & RESPONSE</div>
       <nav className="side-nav" aria-label="Main navigation">
         {(["Home","Explore","Report","Profile"] as Page[]).map((p) => {
