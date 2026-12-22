@@ -109,7 +109,7 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
 
  const filteredItems=useMemo(()=>items.filter(item=>(stateFilter==="All cities"||item.incident?.state===stateFilter)&&(categoryFilter==="All workflows"||item.incident?.category===categoryFilter)&&[item.incident?.title,item.incident?.location_label,item.incident?.state,item.incident?.category].filter(Boolean).join(" ").toLowerCase().includes(queueQuery.toLowerCase())),[items,queueQuery,stateFilter,categoryFilter]);
  const filteredAvailable=useMemo(()=>available.filter(item=>(stateFilter==="All cities"||item.state===stateFilter)&&(categoryFilter==="All workflows"||item.category===categoryFilter)),[available,stateFilter,categoryFilter]);
- const stats=useMemo(()=>({open:items.filter(x=>["open","in_progress"].includes(x.investigation_status)).length,review:available.filter(x=>x.publication_status==="pending_review").length,monitoring:items.filter(x=>x.investigation_status==="monitoring").length,closed:items.filter(x=>x.investigation_status==="resolved").length}),[items]);
+ const stats=useMemo(()=>({open:items.filter(x=>["open","in_progress"].includes(x.investigation_status)).length,review:available.filter(x=>x.publication_status==="pending_review").length,monitoring:items.filter(x=>x.investigation_status==="monitoring").length,closed:items.filter(x=>x.investigation_status==="resolved").length}),[items,available]);
 
  const memory=useMemo(()=>{
   const dates=evidence.map((item:any)=>new Date(item.created_at)).filter((date:Date)=>Number.isFinite(date.getTime())).sort((a:Date,b:Date)=>a.getTime()-b.getTime());
@@ -200,7 +200,7 @@ export default function OrganizationWorkspace({user}:{user:User|null}) {
 
   {real&&<div className="org-stats">
    <div className="org-stat"><span><ClipboardList size={17}/>Active investigations</span><b>{stats.open}</b><small>Open or in progress</small></div>
-   <div className="org-stat"><span><FileSearch size={17}/>Awaiting triage</span><b>{stats.review}</b><small>Needs review and assignment</small></div>
+   <div className="org-stat"><span><FileSearch size={17}/>Awaiting review</span><b>{stats.review}</b><small>Needs review and assignment</small></div>
    <div className="org-stat"><span><Activity size={17}/>Monitoring</span><b>{stats.monitoring}</b><small>Follow-up required</small></div>
    <div className="org-stat"><span><CheckCircle2 size={17}/>Resolved</span><b>{stats.closed}</b><small>Demo or organisation records</small></div>
   </div>}
