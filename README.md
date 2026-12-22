@@ -1,8 +1,8 @@
 # GroundSignal
 
-**Community-powered environmental intelligence for Nigeria.**
+**From community observations to accountable environmental action.**
 
-GroundSignal turns scattered community observations into connected environmental evidence. Residents can report visible conditions, explore published incidents and contribute follow-up observations. Authorised organisations can investigate evidence, track changes over time and coordinate responses.
+GroundSignal is a multi-city Nigerian environmental incident intelligence and response-coordination platform. Its first operational workflows are urban drainage blockage and illegal dumping: residents submit observations, AI assists with intake and evidence extraction, and authorised organisations review, assign, document interventions and track whether conditions change or return.
 
 The product is built around **environmental memory**: a persistent record of what has been observed, how a condition has changed, what evidence is still missing and whether an intervention appears to have improved the situation.
 
@@ -16,7 +16,7 @@ GroundSignal has one responsive application with different layouts for community
 
 - **Home:** environmental updates and a summary of the platform's incident activity.
 - **Explore:** browse the incident map, search and filter published incidents.
-- **Report:** submit an environmental observation with a description, location and optional photo evidence.
+- **Report:** submit an environmental observation with a description, location, optional photo evidence and category-specific details for drainage blockage or illegal dumping.
 - **Profile:** view account information, personal report history, organisation access and appearance settings.
 - **Appearance:** choose light mode, dark mode or follow the device's system preference.
 
@@ -31,7 +31,7 @@ Authorised organisation members can use the investigation workspace to:
 - See an incident's observation history and activity timeline.
 - Review evidence-completeness gaps, including missing visual evidence, unavailable AI assessment, unknown reporter independence and stale observations.
 - Update investigation status and add internal notes.
-- Request a follow-up observation from the community and link the response to the existing incident.
+- Create field assignments to a named team and optionally the current organisation member.\n- Record planned, in-progress and completed interventions, optionally linking them to an assignment and supporting observation.\n- Record possible recurrence and reopen an investigation for fresh evidence.\n- Request a follow-up observation from the community and link the response to the existing incident.\n- Filter intake and investigation queues by Nigerian state and workflow category.
 - Review organisation-level investigation activity and analytics.
 
 The desktop workspace is designed for deeper investigation and coordination; the mobile workspace presents the same work as a focused case file.
@@ -64,7 +64,7 @@ AI analysis does not verify reports. New AI-generated incident candidates remain
 
 ## AI analysis and prioritisation
 
-The `analyse-observation` Supabase Edge Function uses Google's Gemini multimodal API to analyse submitted photo evidence. It can extract visible details, suggest a category, describe visible severity cues, record confidence and state limitations. It does not infer a precise location from an image.
+The `analyse-observation` Supabase Edge Function uses Google's Gemini multimodal API to analyse submitted photo evidence. It also receives structured reporter-provided category details as explicitly unverified context, separate from what the model can identify in an image. It can extract visible details, suggest a category, describe visible severity cues, record confidence and state limitations. It does not infer a precise location from an image.
 
 Incident matching is deliberately conservative and uses factors such as state, category, entered location, recency and text similarity. The resulting match index is a prototype similarity measure, **not** a probability that two reports describe the same event.
 
@@ -92,11 +92,11 @@ The Supabase demonstration dataset currently contains:
 
 Demo records are flagged with `is_demo=true` and/or `source='simulated'`; their titles and descriptions identify them as synthetic. Coordinates are approximate state-capital or city-centre map points.
 
-These records are **not** real community reports, environmental measurements, official alerts, verified hazards or evidence of government response. The map does not represent comprehensive coverage of Nigeria or its local government areas. No official government environmental data feeds are currently connected.
+These records are **not** real community reports, environmental measurements, official alerts, verified hazards or evidence of government response. The national map is a cold-start and quality-assurance harness, not a coverage claim. The curated Enugu and Port Harcourt stories are deterministic walkthroughs of intake, assignment, intervention and follow-up behaviour. They do not represent real community submissions, real field teams or completed public works. The map does not represent comprehensive coverage of Nigeria or its local government areas. No official government environmental data feeds are currently connected.
 
 Other current limitations:
 - AI analysis has not yet been confirmed through a complete end-to-end production report test.
-- Follow-up observations are linked to incidents but do not currently receive automatic AI analysis.
+- Follow-up observations are linked to incidents but do not currently receive automatic AI analysis.\n- Team assignments and intervention records are implemented in the demo workspace; live organisational deployment and field-team integrations have not been validated.
 - The service worker caches the application shell; this does not yet provide a complete offline reporting queue or guarantee that reports can be submitted without connectivity.
 - Organisation approval does not itself verify an organisation's identity or mandate. Approved organisations currently retain an `unverified` verification status.
 - Some database policies, particularly around observation-media metadata insertion, still need further hardening before a production launch.
@@ -110,7 +110,7 @@ GroundSignal separates public intelligence from restricted investigation data.
 - **Organisation workspace:** authorised members can access investigation records, evidence and AI analysis where permitted, internal notes, assignments and verification workflows.
 - **Demo workspace:** demo membership is isolated from live incident records and cannot be used to modify real investigations.
 
-Supabase Row Level Security (RLS) is used to enforce access at the database layer. Hiding a control in the frontend is not considered an access-control mechanism. Original observation evidence is stored in a private Supabase Storage bucket.
+Supabase Row Level Security (RLS) is used to enforce access at the database layer. Hiding a control in the frontend is not considered an access-control mechanism. Original observation evidence is stored in a private Supabase Storage bucket. Assignment and intervention records are organisation-scoped. Reporter-provided category details are not treated as verified evidence.
 
 The frontend uses only the Supabase publishable key. Never expose a Supabase service-role key or Gemini API key in browser code, a `VITE_*` variable or a committed file.
 
@@ -213,3 +213,28 @@ Supabase migrations and Edge Function deployments are separate backend operation
 GroundSignal is being developed as community-powered environmental intelligence infrastructure. The long-term direction is to connect observations into durable evidence records, reveal recurring patterns, identify what investigators still need to know and make response outcomes easier to track.
 
 The current implementation is a working prototype with demonstration data and important production-hardening work remaining. It should not be represented as a live national environmental surveillance network or emergency-response authority.
+
+
+## Initial operational workflows
+
+GroundSignal shares one incident-management engine across two category-specific workflows.
+
+### Urban drainage blockage
+
+- Capture visible obstruction type, observed flow condition, visible water and whether the location can be observed from a public area.
+- Review related observations and current evidence.
+- Assign a drainage inspection or clearance task to a responsible team.
+- Record the intervention and supporting evidence.
+- Track follow-up observations and possible recurrence.
+
+### Illegal dumping
+
+- Capture visible waste type, site context and whether the accumulation appears to obstruct drainage.
+- Review repeated reports at the same location.
+- Assign site inspection or waste collection.
+- Record collection status and supporting evidence.
+- Monitor whether the site appears clear or waste accumulation returns.
+
+Reporter-provided structured details are stored separately from AI assessments and are always treated as unverified context. AI must not describe these details as visually confirmed. Category-specific incident details are separately recorded by authorised investigators.
+
+The organisation workspace supports multi-city filtering across Nigerian states. This is geographic product capability, not evidence that GroundSignal currently has active partners, field teams or verified coverage in every city. Responsibility for a case must be configured and reviewed by the participating organisation; the platform does not assume one universal agency owns every incident.
